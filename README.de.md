@@ -27,7 +27,7 @@ SegLab ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen L
 
 - **Siebensegment-Uhrzeit**: Stunden und Minuten, 12 oder 24 Stunden nach Uhreinstellung, dazu Sekunden.
 - **Geistersegmente**: Die unbeleuchteten Segmente der Uhrzeit scheinen schwach durch wie bei einem echten LCD (aus, niedrig, mittel oder hoch).
-- **Datum** als TT/MM/JJ, TT.MM.JJ, MM/TT/JJ oder JJ-MM-TT, dazu der Wochentag mit zwei Buchstaben im 14-Segment-Stil.
+- **Datum** als TT/MM/JJ, TT.MM.JJ, TT-MM-JJ, MM/TT/JJ oder JJ-MM-TT, dazu der Wochentag mit zwei Buchstaben im 14-Segment-Stil.
 - **Eigene Segmentschrift**: aus Code erzeugt, im Stil klassischer LCD-Uhren, mit echtem `/` und `%`. Alles außer der Uhrzeit nutzt einen proportionalen Schnitt, damit Werte und Symbole mittig bleiben.
 - **Puls und Akku (Balkensymbol)** oben, an der Mittellinie geteilt: Symbol links, Wert rechts. **Schritte** unten.
 - **Fünf Farbthemen**: Weiß, LCD-Grün, Bernstein, Rot, Cyan.

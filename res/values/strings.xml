@@ -18,6 +18,7 @@
   <string name="cfg_dateformat">Date format</string>
   <string name="date_dmy">DD/MM/YY</string>
   <string name="date_dmy_dot">DD.MM.YY</string>
+  <string name="date_dmy_dash">DD-MM-YY</string>
   <string name="date_mdy">MM/DD/YY</string>
   <string name="date_ymd">YY-MM-DD</string>
   <string name="opt_off">Off</string>

@@ -44,6 +44,7 @@
     <ListConfiguration id="dateformat" displayName="@string/cfg_dateformat" defaultValue="dmy">
       <ListOption id="dmy" displayName="@string/date_dmy"/>
       <ListOption id="dmy_dot" displayName="@string/date_dmy_dot"/>
+      <ListOption id="dmy_dash" displayName="@string/date_dmy_dash"/>
       <ListOption id="mdy" displayName="@string/date_mdy"/>
       <ListOption id="ymd" displayName="@string/date_ymd"/>
     </ListConfiguration>
@@ -244,6 +245,15 @@
           <PartText x="0" y="0" width="450" height="46" name="date_text_dmy_dot">
             <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
               <Template>%s.%s.%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Group>
+      </ListOption>
+      <ListOption id="dmy_dash">
+        <Group x="0" y="309" width="450" height="46" name="date_dmy_dash">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy_dash">
+            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+              <Template>%s-%s-%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
