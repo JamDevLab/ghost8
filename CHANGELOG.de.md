@@ -1,0 +1,14 @@
+# Changelog
+
+[English](CHANGELOG.md) · **Deutsch**
+
+Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionen folgen [Semantic Versioning](https://semver.org/lang/de/).
+
+## [Unreleased]
+
+### Neu
+
+- Siebensegment-Zifferblatt im Watch Face Format v1: Uhrzeit mit Geistersegmenten, Sekunden, Wochentag, Datum TT/MM/JJ, Akku, Schritte und Puls.
+- Fünf Farbthemen, Schalter für Geistersegmente, Sekunden und Schrittziel-Ring.
+- Gedimmter Always-on-Modus mit dünnen Ziffern.
+- Einstellungen auf Englisch und Deutsch.

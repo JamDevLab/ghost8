@@ -1,0 +1,105 @@
+<div align="center">
+
+<img src="res/drawable-nodpi/preview.png" width="96" alt="">
+
+# SegLab
+
+### Siebensegment-LCD-Zifferblatt für Wear OS
+
+[English](README.md) · **Deutsch**
+
+[![Release](https://img.shields.io/github/v/release/JamDevLab/seglab)](https://github.com/JamDevLab/seglab/releases/latest)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
+[![CI](https://github.com/JamDevLab/seglab/actions/workflows/ci.yml/badge.svg)](https://github.com/JamDevLab/seglab/actions/workflows/ci.yml)
+
+</div>
+
+SegLab ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen LCD-Anzeige: große Siebensegment-Ziffern, hinter denen die unbeleuchteten „Geistersegmente“ durchscheinen. Es ist von Hand im [Watch Face Format](https://developer.android.com/training/wearables/wff) von Google geschrieben. Auf der Uhr läuft also kein eigener Code, und die ganze APK ist etwa 60 KB groß.
+
+<p>
+<img src="docs/screenshots/white.png" width="200" alt="Thema Weiß">
+<img src="docs/screenshots/green.png" width="200" alt="Thema LCD-Grün">
+<img src="docs/screenshots/amber-ring.png" width="200" alt="Thema Bernstein mit Schrittziel-Ring">
+<img src="docs/screenshots/ambient.png" width="200" alt="Always-on-Anzeige">
+</p>
+
+## Funktionen
+
+- **Siebensegment-Uhrzeit**: Stunden und Minuten, 12 oder 24 Stunden nach Uhreinstellung, dazu Sekunden.
+- **Geistersegmente**: Unbeleuchtete Segmente scheinen schwach durch wie bei einem echten LCD (abschaltbar).
+- **Datum als TT/MM/JJ** und Wochentag in einer 14-Segment-Schrift.
+- **Akku, Schritte und Puls** auf einen Blick.
+- **Fünf Farbthemen**: Weiß, LCD-Grün, Bernstein, Rot, Cyan.
+- **Schrittziel-Ring** am Rand (optional).
+- **Sparsamer Always-on-Modus**: nur dünne, gedimmte Ziffern.
+- **Einstellungen auf Deutsch und Englisch.**
+
+Thema und Optionen änderst du auf der Uhr: Zifferblatt lange drücken, dann **Anpassen** tippen.
+
+## Datenschutz
+
+- Keine Werbung, kein Tracking, keine Internet-Berechtigung. Das Zifferblatt zeigt nur Daten an, die Wear OS ihm übergibt.
+
+## Schnellstart
+
+1. `SegLab-X.Y.Z.apk` aus dem [neuesten Release](https://github.com/JamDevLab/seglab/releases/latest) herunterladen.
+2. Auf der Uhr die **Entwickleroptionen** und **Debugging über WLAN** einschalten.
+3. Mit [adb](https://developer.android.com/tools/adb) vom Computer installieren:
+
+   ```sh
+   adb pair <uhr-ip>:<pairing-port>
+   adb connect <uhr-ip>:<port>
+   adb install SegLab-X.Y.Z.apk
+   ```
+
+4. Aktuelles Zifferblatt lange drücken, ans Ende wischen, **Hinzufügen** tippen und **SegLab** wählen.
+
+Den Download vorher mit `sha256sum -c SHA256SUMS.txt` prüfen.
+
+## Entwicklung
+
+Voraussetzungen: Java 17+, Android SDK (build-tools und eine Plattform), Google Chrome für die Vorschauen.
+
+```sh
+./build.sh validate      # Tests: WFF-Schema-Validator
+./build.sh               # build/seglab-<version>.apk, prüft auch den Speicherbedarf (Google-Tool)
+tools/preview.sh all     # Vorschau und docs/screenshots neu aus der XML erzeugen
+tools/icons.sh           # icons/*.svg neu rastern (braucht rsvg-convert)
+```
+
+`build.sh` lädt beim ersten Lauf Googles Validator-Jars nach `.tools/` und prüft ihre Prüfsummen. Gradle ist nicht nötig: Die APK enthält nur Ressourcen (`android:hasCode="false"`).
+
+### Projektstruktur
+
+| Pfad | Inhalt |
+|---|---|
+| `res/raw/watchface.xml` | Das ganze Zifferblatt (Layout, Daten, Einstellungen) |
+| `res/font/` | DSEG-Schriften (OFL-1.1) |
+| `icons/` | SVG-Quellen der Schritt- und Herz-Symbole |
+| `tools/preview.html` | Kleiner Renderer für den hier genutzten Teil des WFF, für Vorschauen ohne Emulator |
+
+### Bekannte Einschränkungen
+
+- Die Vorschauen stammen aus einem Browser-Renderer. Auf der echten Uhr können Positionen um ein paar Pixel abweichen.
+- Wochentage mit Zeichen außerhalb A–Z (z. B. Akzente) fallen auf die Systemschrift zurück, weil DSEG nur lateinische Buchstaben hat.
+- Der Puls zeigt 0, bis die Uhr ihn gemessen hat.
+
+## Mitwirken
+
+Issues und Pull Requests sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) und den [Verhaltenskodex](CODE_OF_CONDUCT.md). Sicherheitslücken bitte privat melden, wie in [SECURITY.md](SECURITY.md) beschrieben.
+
+## KI-Unterstützung
+
+Dieses Projekt wurde mit Hilfe von KI-Werkzeugen (Claude von Anthropic) entwickelt. Anforderungen, Designentscheidungen sowie Prüfung und Test der Ergebnisse liegen beim Maintainer.
+
+## Lizenz
+
+SegLab steht unter der [GNU Affero General Public License v3.0](LICENSE) oder neuer (AGPL-3.0-or-later). Copyright (C) 2026 JamDevLab. Drittkomponenten: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+### Haftungsausschluss
+
+Ohne Gewährleistung (AGPL-3.0, Abschnitte 15 und 16). Puls- und Schrittwerte stammen von der Uhr und eignen sich nicht für medizinische Zwecke.
+
+### Marken
+
+Wear OS ist eine Marke der Google LLC. Dieses Projekt steht in keiner Verbindung zu Google und wird nicht von Google unterstützt.
