@@ -1,0 +1,176 @@
+<!doctype html>
+<!--
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Minimal renderer for the subset of Watch Face Format that SegLab uses, so previews and
+  screenshots come from the real res/raw/watchface.xml without an emulator.
+  shortcut: only the elements SegLab uses are supported; text metrics are the browser's, so
+  pixel positions can differ slightly from the watch. Check on a real device before a release.
+
+  Options go in the URL hash, e.g. preview.html#theme=1&ghost=1&seconds=1&ring=0&ambient=0
+  theme = index of the ColorOption; the rest are 0/1.
+-->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: transparent; }
+  #face { position: relative; width: 450px; height: 450px; border-radius: 50%; overflow: hidden; }
+  #face * { position: absolute; box-sizing: border-box; }
+  .t { white-space: pre; overflow: visible; }
+  .t span { position: static; }
+</style>
+<div id="face"></div>
+<script>
+const opt = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const flag = (k, d) => (opt[k] ?? d) === '1';
+
+// Demo data: a fixed moment so screenshots are reproducible.
+const DATA = {
+  BATTERY_PERCENT: 64, STEP_COUNT: 5230, STEP_GOAL: 8000, HEART_RATE: 72,
+  DAY_Z: '04', MONTH_Z: '12', YEAR_S: '26', DAY_OF_WEEK_S: 'Fr', IS_24_HOUR_MODE: 1,
+  time: { hh: '10', mm: '08', ss: '32' },
+};
+DATA.STEP_PERCENT = Math.round(100 * DATA.STEP_COUNT / DATA.STEP_GOAL);
+
+const xml = new DOMParser().parseFromString(
+  (() => { const r = new XMLHttpRequest(); r.open('GET', '../res/raw/watchface.xml', false); r.send(); return r.responseText; })(),
+  'application/xml');
+
+// Colors of the chosen theme option, as CSS rgba.
+const argb = h => { h = h.replace('#', ''); if (h.length === 6) h = 'FF' + h;
+  const n = i => parseInt(h.substr(i, 2), 16); return `rgba(${n(2)},${n(4)},${n(6)},${n(0) / 255})`; };
+const themeOpt = [...xml.querySelectorAll('ColorConfiguration > ColorOption')][+(opt.theme ?? 0)];
+const theme = themeOpt.getAttribute('colors').split(/\s+/).map(argb);
+const configs = Object.fromEntries([...xml.querySelectorAll('UserConfigurations > BooleanConfiguration')]
+  .map(c => [c.getAttribute('id'), flag(c.getAttribute('id'), c.getAttribute('defaultValue') === 'TRUE' ? '1' : '0')]));
+const ambient = flag('ambient', '0');
+
+const color = v => v?.startsWith('[CONFIGURATION.') ? theme[+v.match(/\.(\d+)\]$/)[1]] : v?.startsWith('#') ? argb(v) : v;
+const expr = s => Function('clamp', `return (${s.replace(/\[([A-Z0-9_]+)\]/g, (_, k) => {
+  if (!(k in DATA)) throw new Error('No demo value for ' + k); return JSON.stringify(DATA[k]); })})`)(
+  (v, lo, hi) => Math.min(hi, Math.max(lo, v)));
+
+// Attribute value after Transform and (in ambient mode) Variant overrides.
+function attr(el, name, fallback) {
+  let v = el.getAttribute(name);
+  for (const c of el.children) {
+    if (c.tagName === 'Transform' && c.getAttribute('target') === name) v = expr(c.getAttribute('value'));
+    if (c.tagName === 'Variant' && ambient && c.getAttribute('target') === name) v = c.getAttribute('value');
+  }
+  return v == null ? fallback : +v;
+}
+
+function box(el, parent) {
+  const d = document.createElement('div');
+  d.style.cssText = `left:${attr(el, 'x', 0)}px;top:${attr(el, 'y', 0)}px;width:${attr(el, 'width', 0)}px;height:${attr(el, 'height', 0)}px;opacity:${attr(el, 'alpha', 255) / 255}`;
+  parent.appendChild(d);
+  return d;
+}
+
+function text(el, d, content) {
+  const f = el.querySelector('Font');
+  d.className = 't';
+  d.style.font = `${f.getAttribute('size')}px/${d.style.height} ${f.getAttribute('family')}`;
+  d.style.color = color(f.getAttribute('color'));
+  const align = el.getAttribute('align') ?? el.querySelector('Text')?.getAttribute('align') ?? 'CENTER';
+  d.style.textAlign = { START: 'left', CENTER: 'center', END: 'right' }[align];
+  d.textContent = content;
+}
+
+function fontText(font) {
+  const tpl = font.querySelector('Template');
+  let s = tpl ? tpl.firstChild.nodeValue.trim() : font.textContent.trim();
+  if (tpl) [...tpl.querySelectorAll('Parameter')].forEach(p => {
+    const v = expr(p.getAttribute('expression'));
+    s = s.replace(/%[sd]/, typeof v === 'number' ? Math.round(v) : v);
+  });
+  return font.querySelector('Upper') ? s.toUpperCase() : s;
+}
+
+const svgNS = 'http://www.w3.org/2000/svg';
+function shape(el, svg) {
+  const stroke = el.querySelector('Stroke'), fill = el.querySelector('Fill');
+  const n = k => attr(el, k, 0);
+  let s;
+  switch (el.tagName) {
+    case 'Rectangle': case 'RoundRectangle':
+      s = document.createElementNS(svgNS, 'rect');
+      for (const k of ['x', 'y', 'width', 'height']) s.setAttribute(k, n(k));
+      s.setAttribute('rx', n('cornerRadiusX')); s.setAttribute('ry', n('cornerRadiusY'));
+      break;
+    case 'Line':
+      s = document.createElementNS(svgNS, 'line');
+      s.setAttribute('x1', n('startX')); s.setAttribute('y1', n('startY'));
+      s.setAttribute('x2', n('endX')); s.setAttribute('y2', n('endY'));
+      break;
+    case 'Arc': { // 0 degrees = 12 o'clock, clockwise
+      const cx = n('centerX'), cy = n('centerY'), rx = n('width') / 2, ry = n('height') / 2;
+      const a0 = n('startAngle'), a1 = n('endAngle'), sweep = Math.min(a1 - a0, 359.99);
+      if (sweep <= 0) return;
+      const pt = a => [cx + rx * Math.sin(a * Math.PI / 180), cy - ry * Math.cos(a * Math.PI / 180)];
+      const [x0, y0] = pt(a0), [x1, y1] = pt(a0 + sweep);
+      s = document.createElementNS(svgNS, 'path');
+      s.setAttribute('d', `M${x0} ${y0}A${rx} ${ry} 0 ${sweep > 180 ? 1 : 0} 1 ${x1} ${y1}`);
+      break;
+    }
+    default: throw new Error('Unsupported shape ' + el.tagName);
+  }
+  s.setAttribute('fill', fill ? color(fill.getAttribute('color')) : 'none');
+  if (stroke) {
+    s.setAttribute('stroke', color(stroke.getAttribute('color')));
+    s.setAttribute('stroke-width', stroke.getAttribute('thickness'));
+    s.setAttribute('stroke-linecap', { ROUND: 'round', SQUARE: 'square' }[stroke.getAttribute('cap')] ?? 'butt');
+  }
+  svg.appendChild(s);
+}
+
+function render(el, parent) {
+  switch (el.tagName) {
+    case 'Scene': case 'BooleanOption':
+      [...el.children].forEach(c => render(c, parent)); break;
+    case 'BooleanConfiguration': {
+      const want = configs[el.getAttribute('id')] ? 'TRUE' : 'FALSE';
+      [...el.children].filter(o => o.getAttribute('id') === want).forEach(o => render(o, parent)); break;
+    }
+    case 'Group': case 'DigitalClock': {
+      const d = box(el, parent); [...el.children].forEach(c => render(c, d)); break;
+    }
+    case 'PartText': text(el, box(el, parent), fontText(el.querySelector('Font'))); break;
+    case 'TimeText': {
+      const t = DATA.time;
+      text(el, box(el, parent), el.getAttribute('format').replace(/hh|mm|ss/g, k => t[k])); break;
+    }
+    case 'PartImage': {
+      const d = box(el, parent);
+      const src = `../res/drawable-nodpi/${el.querySelector('Image').getAttribute('resource')}.png`;
+      d.style.background = color(el.getAttribute('tintColor')) ?? 'white';
+      d.style.webkitMask = `url(${src}) center / contain no-repeat`;
+      break;
+    }
+    case 'PartDraw': {
+      const d = box(el, parent);
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('width', d.style.width); svg.setAttribute('height', d.style.height);
+      svg.style.overflow = 'visible';
+      d.appendChild(svg);
+      [...el.children].filter(c => c.tagName !== 'Variant' && c.tagName !== 'Transform').forEach(c => shape(c, svg));
+      break;
+    }
+    case 'Variant': case 'Transform': case 'Image': case 'Text': break;
+    default: throw new Error('Unsupported element ' + el.tagName);
+  }
+}
+
+// Fonts: one @font-face per file name in res/font, used by the XML's family names.
+const families = new Set([...xml.querySelectorAll('Font')].map(f => f.getAttribute('family')));
+const css = [...families].map(f => `@font-face{font-family:${f};src:url(../res/font/${f}.ttf)}`).join('');
+document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
+
+const face = document.getElementById('face');
+face.style.background = color(xml.querySelector('Scene').getAttribute('backgroundColor'));
+try {
+  render(xml.querySelector('Scene'), face);
+  Promise.all([...families].map(f => document.fonts.load(`20px ${f}`))).then(() => document.title = 'ready');
+} catch (e) {
+  document.title = 'error: ' + e.message;
+  throw e;
+}
+</script>
