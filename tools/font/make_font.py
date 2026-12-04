@@ -139,10 +139,14 @@ def icons(t):
     return shapes
 
 
-def stroke(x0, y0, x1, y1, w):
-    """Straight stroke of width w from (x0, y0) to (x1, y1)."""
+def stroke(x0, y0, x1, y1, w, pointed=False):
+    """Straight stroke of width w from (x0, y0) to (x1, y1); pointed=True ends in a tip at (x1, y1)."""
     n = math.hypot(x1 - x0, y1 - y0)
-    nx, ny = -(y1 - y0) / n * w / 2, (x1 - x0) / n * w / 2
+    ux, uy = (x1 - x0) / n, (y1 - y0) / n
+    nx, ny = -uy * w / 2, ux * w / 2
+    if pointed:  # stop the sides w/2 early and close them in a 90 degree tip, like a segment end
+        bx, by = x1 - ux * w / 2, y1 - uy * w / 2
+        return [(x0 + nx, y0 + ny), (bx + nx, by + ny), (x1, y1), (bx - nx, by - ny), (x0 - nx, y0 - ny)]
     return [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
 
 
@@ -150,7 +154,8 @@ def drawn_letters(t):
     """Letters of the weekday names, drawn freely in segment style.
 
     The weekday has no ghost layer, so these letters need not stay on the 14-segment grid:
-    diagonals run all the way from the frame to the centre, and D gets chamfered corners.
+    diagonals run all the way from the frame to the centre, D gets chamfered corners, and
+    the middle bar of E and F reaches further to the right than a 14-segment half bar.
     Other letters fall back to the 14-segment table.
     """
     seg = segments(t)
@@ -166,10 +171,14 @@ def drawn_letters(t):
     upper_d = [top, chamfer, right]
     down = lambda x0: stroke(x0, T - d - g, xc, ym + g, t)  # from a top corner to the centre
     up = lambda x0: stroke(x0, B + d + g, xc, ym - g, t)
+    x0, x1 = L + h + g, R - 1.5 * t - g  # long middle bar of E and F
+    long_mid = [(x0, ym), (x0 + h, ym + h), (x1 - h, ym + h), (x1, ym), (x1 - h, ym - h), (x0 + h, ym - h)]
     letters = {
         "M": [seg[k] for k in "fbec"] + [down(L + t + g + d), down(R - t - g - d)],
         "W": [seg[k] for k in "fbec"] + [up(L + t + g + d), up(R - t - g - d)],
-        "R": [seg[k] for k in "abfeg"] + [stroke(xc + g, ym - h - g, R - d - g, B + d, t)],
+        "R": [seg[k] for k in "abfeg"] + [stroke(xc + g, ym - h - g, R - h, B + g, t, pointed=True)],
+        "F": [seg[k] for k in "afe"] + [long_mid],
+        "E": [seg[k] for k in "afed"] + [long_mid],
         "D": [seg["f"], seg["e"]] + upper_d + [flip(poly) for poly in upper_d],
         "I": [seg["a"], seg["d"], stem(B + t + g, T - t - g)],
         "T": [seg["a"], stem(B, T - t - g)],
@@ -180,14 +189,14 @@ def drawn_letters(t):
 def glyph_shapes(t, with_icons=False):
     """Map character -> (advance width, list of polygons)."""
     seg = segments(t)
-    lseg = segments(t * 0.85)  # letters: a bit thinner than the digits
+    lseg = seg  # letters use the digit stroke weight
     shapes = {}
     for ch, segs in DIGITS.items():
         shapes[ch] = (DIGIT_ADVANCE, [seg[s] for s in segs])
     for ch, segs in LETTERS.items():
         shapes[ch] = (DIGIT_ADVANCE, [lseg[s] for s in segs.split()])
     shapes[GHOST_LETTER] = (DIGIT_ADVANCE, [lseg[s] for s in ALL_14.split()])
-    shapes.update(drawn_letters(t * 0.85))
+    shapes.update(drawn_letters(t))
     dot = t / 2
     shapes[":"] = (300, [square(150, 270, dot), square(150, 730, dot)])
     shapes["."] = (300, [square(150, dot, dot)])
@@ -196,12 +205,13 @@ def glyph_shapes(t, with_icons=False):
     slope = (x1 - x0) / (TOP - BOTTOM)
     xg0, xg1 = x0 + slope * (ym - GAP - BOTTOM), x0 + slope * (ym + GAP - BOTTOM)
     shapes["/"] = (round(x1 + sw + 60), [slanted(x0, BOTTOM, xg0, ym - GAP, sw), slanted(xg1, ym + GAP, x1, TOP, sw)])
-    # "%" as "o/o": two hollow boxes (outer contour + reversed inner contour = hole) and a slash.
-    ring, wall = 150, max(t * 0.55, 40)
-    boxes = []
-    for cx, cy in ((LEFT + ring, TOP - ring), (RIGHT - ring, BOTTOM + ring)):
-        boxes += [square(cx, cy, ring), HOLE + square(cx, cy, ring - wall)]
-    shapes["%"] = (DIGIT_ADVANCE, [band(LEFT + 210, BOTTOM, RIGHT - 210, TOP, t * 0.7)] + boxes)
+    # "%": the two-piece slash of "/" between two square dots like the colon's.
+    px0, px1 = LEFT + 130, RIGHT - 130 - sw
+    pslope = (px1 - px0) / (TOP - BOTTOM)
+    pg0, pg1 = px0 + pslope * (ym - GAP), px0 + pslope * (ym + GAP)
+    pd = t * 0.75
+    shapes["%"] = (DIGIT_ADVANCE, [slanted(px0, BOTTOM, pg0, ym - GAP, sw), slanted(pg1, ym + GAP, px1, TOP, sw),
+                                   square(LEFT + pd, TOP - pd, pd), square(RIGHT - pd, BOTTOM + pd, pd)])
     if with_icons:
         shapes.update({ch: (0, polys) for ch, polys in icons(t).items()})
     return shapes
