@@ -139,16 +139,55 @@ def icons(t):
     return shapes
 
 
+def stroke(x0, y0, x1, y1, w):
+    """Straight stroke of width w from (x0, y0) to (x1, y1)."""
+    n = math.hypot(x1 - x0, y1 - y0)
+    nx, ny = -(y1 - y0) / n * w / 2, (x1 - x0) / n * w / 2
+    return [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
+
+
+def drawn_letters(t):
+    """Letters of the weekday names, drawn freely in segment style.
+
+    The weekday has no ghost layer, so these letters need not stay on the 14-segment grid:
+    diagonals run all the way from the frame to the centre, and D gets chamfered corners.
+    Other letters fall back to the 14-segment table.
+    """
+    seg = segments(t)
+    L, R, B, T, g, h = LEFT, RIGHT, BOTTOM, TOP, GAP, t / 2
+    xc, ym, d = (L + R) / 2, (B + T) / 2, t * 0.35
+    flip = lambda poly: [(x, T + B - y) for x, y in poly]  # mirror top <-> bottom
+    stem = lambda y0, y1: rect(xc - h, y0, xc + h, y1)
+    # D: top bar and upper right vertical shortened, joined by a chamfer.
+    c = 2.2 * t
+    top = [(L + g, T), (R - c, T), (R - c, T - t), (L + t + g, T - t)]
+    chamfer = [(R - c + g, T), (R, T - c + g), (R - t, T - c + g), (R - c + g, T - t)]
+    right = [(R, T - c), (R - t, T - c), (R - t, ym + h + g), (R - h, ym + g), (R, ym + h + g)]
+    upper_d = [top, chamfer, right]
+    down = lambda x0: stroke(x0, T - d - g, xc, ym + g, t)  # from a top corner to the centre
+    up = lambda x0: stroke(x0, B + d + g, xc, ym - g, t)
+    letters = {
+        "M": [seg[k] for k in "fbec"] + [down(L + t + g + d), down(R - t - g - d)],
+        "W": [seg[k] for k in "fbec"] + [up(L + t + g + d), up(R - t - g - d)],
+        "R": [seg[k] for k in "abfeg"] + [stroke(xc + g, ym - h - g, R - d - g, B + d, t)],
+        "D": [seg["f"], seg["e"]] + upper_d + [flip(poly) for poly in upper_d],
+        "I": [seg["a"], seg["d"], stem(B + t + g, T - t - g)],
+        "T": [seg["a"], stem(B, T - t - g)],
+    }
+    return {ch: (DIGIT_ADVANCE, polys) for ch, polys in letters.items()}
+
+
 def glyph_shapes(t, with_icons=False):
     """Map character -> (advance width, list of polygons)."""
     seg = segments(t)
-    lseg = segments(t * 0.72)  # letters: thinner, or the diagonals have no room
+    lseg = segments(t * 0.85)  # letters: a bit thinner than the digits
     shapes = {}
     for ch, segs in DIGITS.items():
         shapes[ch] = (DIGIT_ADVANCE, [seg[s] for s in segs])
     for ch, segs in LETTERS.items():
         shapes[ch] = (DIGIT_ADVANCE, [lseg[s] for s in segs.split()])
     shapes[GHOST_LETTER] = (DIGIT_ADVANCE, [lseg[s] for s in ALL_14.split()])
+    shapes.update(drawn_letters(t * 0.85))
     dot = t / 2
     shapes[":"] = (300, [square(150, 270, dot), square(150, 730, dot)])
     shapes["."] = (300, [square(150, dot, dot)])
