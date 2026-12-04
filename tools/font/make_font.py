@@ -91,11 +91,6 @@ def band(ax, ay, bx, by, w):
     return [(ax + sx * w, ay), (ax, ay), (ax, ay + sy * w), (bx - sx * w, by), (bx, by), (bx, by - sy * w)]
 
 
-def slanted(x0, y0, x1, y1, w):
-    """Parallelogram stroke from (x0, y0) up to (x1, y1), w wide, with horizontal ends."""
-    return [(x0, y0), (x0 + w, y0), (x1 + w, y1), (x1, y1)]
-
-
 def square(cx, cy, s):
     return [(cx - s, cy - s), (cx - s, cy + s), (cx + s, cy + s), (cx + s, cy - s)]
 
@@ -139,15 +134,18 @@ def icons(t):
     return shapes
 
 
-def stroke(x0, y0, x1, y1, w, pointed=False):
-    """Straight stroke of width w from (x0, y0) to (x1, y1); pointed=True ends in a tip at (x1, y1)."""
+def stroke(x0, y0, x1, y1, w):
+    """Stroke of width w from tip (x0, y0) to tip (x1, y1), both ends pointed like the middle bar of 8."""
     n = math.hypot(x1 - x0, y1 - y0)
-    ux, uy = (x1 - x0) / n, (y1 - y0) / n
-    nx, ny = -uy * w / 2, ux * w / 2
-    if pointed:  # stop the sides w/2 early and close them in a 90 degree tip, like a segment end
-        bx, by = x1 - ux * w / 2, y1 - uy * w / 2
-        return [(x0 + nx, y0 + ny), (bx + nx, by + ny), (x1, y1), (bx - nx, by - ny), (x0 - nx, y0 - ny)]
-    return [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
+    ux, uy = (x1 - x0) / n * w / 2, (y1 - y0) / n * w / 2
+    nx, ny = -uy, ux
+    return [(x0, y0), (x0 + ux + nx, y0 + uy + ny), (x1 - ux + nx, y1 - uy + ny),
+            (x1, y1), (x1 - ux - nx, y1 - uy - ny), (x0 + ux - nx, y0 + uy - ny)]
+
+
+def shear(poly, k, y0):
+    """Lean a polygon to the right by k units of x per unit of y above y0."""
+    return [(x + (y - y0) * k, y) for x, y in poly]
 
 
 def drawn_letters(t):
@@ -160,7 +158,7 @@ def drawn_letters(t):
     """
     seg = segments(t)
     L, R, B, T, g, h = LEFT, RIGHT, BOTTOM, TOP, GAP, t / 2
-    xc, ym, d = (L + R) / 2, (B + T) / 2, t * 0.35
+    xc, ym = (L + R) / 2, (B + T) / 2
     flip = lambda poly: [(x, T + B - y) for x, y in poly]  # mirror top <-> bottom
     stem = lambda y0, y1: rect(xc - h, y0, xc + h, y1)
     # D: top bar and upper right vertical shortened, joined by a chamfer.
@@ -169,14 +167,14 @@ def drawn_letters(t):
     chamfer = [(R - c + g, T), (R, T - c + g), (R - t, T - c + g), (R - c + g, T - t)]
     right = [(R, T - c), (R - t, T - c), (R - t, ym + h + g), (R - h, ym + g), (R, ym + h + g)]
     upper_d = [top, chamfer, right]
-    down = lambda x0: stroke(x0, T - d - g, xc, ym + g, t)  # from a top corner to the centre
-    up = lambda x0: stroke(x0, B + d + g, xc, ym - g, t)
+    down = lambda x0: stroke(x0, T - t - g, xc, ym + g, t)  # from a top corner to the centre
+    up = lambda x0: stroke(x0, B + t + g, xc, ym - g, t)
     x0, x1 = L + h + g, R - 1.5 * t - g  # long middle bar of E and F
     long_mid = [(x0, ym), (x0 + h, ym + h), (x1 - h, ym + h), (x1, ym), (x1 - h, ym - h), (x0 + h, ym - h)]
     letters = {
-        "M": [seg[k] for k in "fbec"] + [down(L + t + g + d), down(R - t - g - d)],
-        "W": [seg[k] for k in "fbec"] + [up(L + t + g + d), up(R - t - g - d)],
-        "R": [seg[k] for k in "abfeg"] + [stroke(xc + g, ym - h - g, R - h, B + g, t, pointed=True)],
+        "M": [seg[k] for k in "fbec"] + [down(L + t + g), down(R - t - g)],
+        "W": [seg[k] for k in "fbec"] + [up(L + t + g), up(R - t - g)],
+        "R": [seg[k] for k in "abfeg"] + [stroke(xc, ym - g, R - h, B + g, t)],
         "F": [seg[k] for k in "afe"] + [long_mid],
         "E": [seg[k] for k in "afed"] + [long_mid],
         "D": [seg["f"], seg["e"]] + upper_d + [flip(poly) for poly in upper_d],
@@ -200,18 +198,14 @@ def glyph_shapes(t, with_icons=False):
     dot = t / 2
     shapes[":"] = (300, [square(150, 270, dot), square(150, 730, dot)])
     shapes["."] = (300, [square(150, dot, dot)])
-    # Slash: two slanted segments with a gap in the middle, like an LCD's diagonal.
-    sw, x0, x1, ym = t * 1.05, 60, 400, (BOTTOM + TOP) / 2
-    slope = (x1 - x0) / (TOP - BOTTOM)
-    xg0, xg1 = x0 + slope * (ym - GAP - BOTTOM), x0 + slope * (ym + GAP - BOTTOM)
-    shapes["/"] = (round(x1 + sw + 60), [slanted(x0, BOTTOM, xg0, ym - GAP, sw), slanted(xg1, ym + GAP, x1, TOP, sw)])
-    # "%": the two-piece slash of "/" between two square dots like the colon's.
-    px0, px1 = LEFT + 130, RIGHT - 130 - sw
-    pslope = (px1 - px0) / (TOP - BOTTOM)
-    pg0, pg1 = px0 + pslope * (ym - GAP), px0 + pslope * (ym + GAP)
-    pd = t * 0.75
-    shapes["%"] = (DIGIT_ADVANCE, [slanted(px0, BOTTOM, pg0, ym - GAP, sw), slanted(pg1, ym + GAP, px1, TOP, sw),
-                                   square(LEFT + pd, TOP - pd, pd), square(RIGHT - pd, BOTTOM + pd, pd)])
+    # Slash: a "1" leaning to the right, so it keeps the segment ends of the digits.
+    ym, lean = (BOTTOM + TOP) / 2, 0.36
+    one = [[(x - (RIGHT - t) + 60, y) for x, y in poly] for poly in (seg["b"], seg["c"])]
+    shapes["/"] = (round(60 + t + lean * (TOP - BOTTOM) + 60), [shear(poly, lean, BOTTOM) for poly in one])
+    # "%": the leaning "1" between two square dots like the colon's.
+    pd, px = t * 0.75, (LEFT + RIGHT) / 2 - t / 2 - lean * (ym - BOTTOM)
+    shapes["%"] = (DIGIT_ADVANCE, [shear([(x - 60 + px, y) for x, y in poly], lean, BOTTOM) for poly in one] +
+                   [square(LEFT + pd, TOP - pd, pd), square(RIGHT - pd, BOTTOM + pd, pd)])
     if with_icons:
         shapes.update({ch: (0, polys) for ch, polys in icons(t).items()})
     return shapes

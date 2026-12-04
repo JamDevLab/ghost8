@@ -10,8 +10,8 @@
     and U+E011 (steps), so "icon + value" is centred as one unit whatever the digit count.
 
   Layout (450 x 450): time 128 px high at y 161..289, ink x 12..438. Weekday and seconds are
-  centred above the first (x 12..93) and last (x 357..438) digit. Heart rate (y 43) and
-  battery (y 87) are split at x 225: icon ends 8 px left of it, value starts 8 px right.
+  centred above the first (x 12..93) and last (x 357..438) digit. Heart rate (y 36) and
+  battery (y 80) are split at x 225: icon ends 8 px left of it, value starts 8 px right.
 
   Theme colors: [CONFIGURATION.theme.0] = lit segments, [CONFIGURATION.theme.1] = ghost segments.
 -->
@@ -63,10 +63,10 @@
 
     <BooleanConfiguration id="seconds">
       <BooleanOption id="TRUE">
-        <DigitalClock x="357" y="119" width="81" height="34">
+        <DigitalClock x="357" y="117" width="81" height="36">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <TimeText format="ss" align="CENTER" x="0" y="0" width="81" height="34">
-            <Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]"/>
+          <TimeText format="ss" align="CENTER" x="0" y="0" width="81" height="36">
+            <Font family="seglab_prop" size="36" color="[CONFIGURATION.theme.0]"/>
           </TimeText>
         </DigitalClock>
       </BooleanOption>
@@ -77,11 +77,11 @@
       <Variant mode="AMBIENT" target="alpha" value="0"/>
 
       <!-- Heart rate and battery, split at the centre line: icon left, value right. -->
-      <PartText x="0" y="43" width="217" height="26" name="heart_icon">
-        <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
+      <PartText x="0" y="36" width="217" height="30" name="heart_icon">
+        <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
       </PartText>
-      <PartText x="233" y="43" width="217" height="26" name="heart_rate">
-        <Text align="START"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
+      <PartText x="233" y="36" width="217" height="30" name="heart_rate">
+        <Text align="START"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
       </PartText>
 
       <!-- Battery: icon with 0..4 bars (one glyph per level) left of the centre, percentage right. -->
@@ -93,56 +93,56 @@
           <Expression name="bars1">[BATTERY_PERCENT] &gt;= 13</Expression>
         </Expressions>
         <Compare expression="bars4">
-          <PartText x="0" y="87" width="217" height="26" name="battery_icon_4">
-            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
+          <PartText x="0" y="80" width="217" height="30" name="battery_icon_4">
+            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
           </PartText>
         </Compare>
         <Compare expression="bars3">
-          <PartText x="0" y="87" width="217" height="26" name="battery_icon_3">
-            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
+          <PartText x="0" y="80" width="217" height="30" name="battery_icon_3">
+            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
           </PartText>
         </Compare>
         <Compare expression="bars2">
-          <PartText x="0" y="87" width="217" height="26" name="battery_icon_2">
-            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
+          <PartText x="0" y="80" width="217" height="30" name="battery_icon_2">
+            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
           </PartText>
         </Compare>
         <Compare expression="bars1">
-          <PartText x="0" y="87" width="217" height="26" name="battery_icon_1">
-            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
+          <PartText x="0" y="80" width="217" height="30" name="battery_icon_1">
+            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
           </PartText>
         </Compare>
         <Default>
-          <PartText x="0" y="87" width="217" height="26" name="battery_icon_0">
-            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
+          <PartText x="0" y="80" width="217" height="30" name="battery_icon_0">
+            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
           </PartText>
         </Default>
       </Condition>
-      <PartText x="233" y="87" width="217" height="26" name="battery_percent">
-        <Text align="START"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+      <PartText x="233" y="80" width="217" height="30" name="battery_percent">
+        <Text align="START"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
       </PartText>
 
       <!-- Two-letter weekday ("Fr." / "Fri" -> "FR") above the first digit. -->
-      <PartText x="12" y="119" width="81" height="34" name="weekday">
-        <Text align="CENTER"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">
+      <PartText x="12" y="117" width="81" height="36" name="weekday">
+        <Text align="CENTER"><Font family="seglab_prop" size="36" color="[CONFIGURATION.theme.0]">
           <Upper><Template>%s<Parameter expression="subText([DAY_OF_WEEK_S], 0, 2)"/></Template></Upper>
         </Font></Text>
       </PartText>
 
-      <PartDraw x="75" y="301" width="300" height="3" name="divider">
+      <PartDraw x="75" y="299" width="300" height="3" name="divider">
         <Rectangle x="0" y="0" width="300" height="3">
           <Fill color="[CONFIGURATION.theme.0]"/>
         </Rectangle>
       </PartDraw>
 
-      <PartText x="0" y="313" width="450" height="42" name="date">
-        <Text align="CENTER"><Font family="seglab_prop" size="42" color="[CONFIGURATION.theme.0]">
+      <PartText x="0" y="309" width="450" height="46" name="date">
+        <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
           <Template>%s/%s/%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
         </Font></Text>
       </PartText>
 
-      <PartText x="0" y="373" width="450" height="26" name="steps">
-        <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+      <PartText x="0" y="376" width="450" height="30" name="steps">
+        <Text align="CENTER"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">
           <Template>&#xE011; %s<Parameter expression="[STEP_COUNT]"/></Template>
         </Font></Text>
       </PartText>
