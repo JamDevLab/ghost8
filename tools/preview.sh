@@ -27,7 +27,7 @@ if [[ "${1:-}" == all ]]; then
   render docs/screenshots/white.png "theme=0"
   render docs/screenshots/green.png "theme=1"
   render docs/screenshots/amber.png "theme=2"
-  render docs/screenshots/cyan-plain.png "theme=4&ghostlevel=off&seconds=0&heart=0&weekday=0"
+  render docs/screenshots/cyan-plain.png "theme=4&ghostlevel=off&seconds=0&slot1=battery&slot2=none&weekday=0"
   render docs/screenshots/ambient.png "theme=0&ambient=1"
   render docs/screenshots/ambient-date.png "theme=0&ambient=1&aoddate=1&aoddim=high"
 else

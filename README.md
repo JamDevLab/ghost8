@@ -32,7 +32,8 @@ Ghost8 is a digital watch face for Wear OS 4+ that looks like a classic LCD: big
 - **Heart rate and battery (bar icon)** at the top, split at the centre line: icon left, value right. **Steps** at the bottom.
 - **Five color themes**: white, LCD green, amber, red, cyan.
 - **Step goal** on the line below the time: the reached part is lit, the rest grey (optional).
-- **Show or hide** seconds, weekday, heart rate, battery and steps. Leading zero of the hour can be turned off.
+- **Two top slots**, each with heart rate, battery or nothing, so the order can be swapped.
+- **Show or hide** seconds, weekday and steps. Leading zero of the hour can be turned off.
 - **Always-on mode**: the time in the same place, optionally with the date, in three brightness levels.
 - **English and German** settings.
 

@@ -11,8 +11,8 @@
     and U+E011 (steps), so "icon + value" is centred as one unit whatever the digit count.
 
   Layout (450 x 450): time 128 px high at y 161..289, ink x 12..438. Weekday and seconds are
-  centred above the first (x 12..93) and last (x 357..438) digit. Heart rate (y 30) and
-  battery (y 76) are split at x 225: icon ends 8 px left of it, value starts 8 px right.
+  centred above the first (x 12..93) and last (x 357..438) digit. Top slots 1 (y 30) and
+  2 (y 76, heart rate or battery) are split at x 225: icon ends 8 px left of it, value starts 8 px right.
 
   Theme colors: [CONFIGURATION.theme.0] = lit, .1 = ghost segments, .2 = dim grey for the
   part of the step goal line that is not reached yet.
@@ -52,8 +52,16 @@
     </ListConfiguration>
     <BooleanConfiguration id="seconds" displayName="@string/cfg_seconds" defaultValue="TRUE"/>
     <BooleanConfiguration id="weekday" displayName="@string/cfg_weekday" defaultValue="TRUE"/>
-    <BooleanConfiguration id="heart" displayName="@string/cfg_heart" defaultValue="TRUE"/>
-    <BooleanConfiguration id="battery" displayName="@string/cfg_battery" defaultValue="TRUE"/>
+    <ListConfiguration id="slot1" displayName="@string/cfg_slot1" defaultValue="heart">
+      <ListOption id="heart" displayName="@string/cfg_heart"/>
+      <ListOption id="battery" displayName="@string/cfg_battery"/>
+      <ListOption id="none" displayName="@string/opt_none"/>
+    </ListConfiguration>
+    <ListConfiguration id="slot2" displayName="@string/cfg_slot2" defaultValue="battery">
+      <ListOption id="heart" displayName="@string/cfg_heart"/>
+      <ListOption id="battery" displayName="@string/cfg_battery"/>
+      <ListOption id="none" displayName="@string/opt_none"/>
+    </ListConfiguration>
     <BooleanConfiguration id="steps" displayName="@string/cfg_steps" defaultValue="TRUE"/>
     <BooleanConfiguration id="stepgoal" displayName="@string/cfg_stepgoal" defaultValue="FALSE"/>
     <BooleanConfiguration id="aoddate" displayName="@string/cfg_aod_date" defaultValue="FALSE"/>
@@ -98,10 +106,10 @@
     <!-- Seconds above the last digit, monospaced so they never shift. -->
     <BooleanConfiguration id="seconds">
       <BooleanOption id="TRUE">
-        <DigitalClock x="357" y="116" width="81" height="38">
+        <DigitalClock x="357" y="117" width="81" height="37">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <TimeText format="ss" align="CENTER" x="0" y="0" width="81" height="38">
-            <Font family="ghost8_bold" size="38" color="[CONFIGURATION.theme.0]"/>
+          <TimeText format="ss" align="CENTER" x="0" y="0" width="81" height="37">
+            <Font family="ghost8_bold" size="37" color="[CONFIGURATION.theme.0]"/>
           </TimeText>
         </DigitalClock>
       </BooleanOption>
@@ -111,57 +119,96 @@
     <Group x="0" y="0" width="450" height="450" name="active">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
 
-      <!-- Heart rate and battery, split at the centre line: icon left, value right. -->
-      <BooleanConfiguration id="heart">
-        <BooleanOption id="TRUE">
-          <Group x="0" y="30" width="450" height="34" name="heart">
-            <PartText x="0" y="0" width="217" height="34" name="heart_icon">
+      <!-- Two top slots (heart rate, battery or nothing), split at the centre line: icon left, value right. -->
+      <ListConfiguration id="slot1">
+        <ListOption id="heart">
+          <Group x="0" y="30" width="450" height="34" name="heart_s1">
+            <PartText x="0" y="0" width="217" height="34" name="heart_icon_s1">
               <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
             </PartText>
-            <PartText x="233" y="0" width="217" height="34" name="heart_rate">
+            <PartText x="233" y="0" width="217" height="34" name="heart_rate_s1">
               <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
             </PartText>
           </Group>
-        </BooleanOption>
-      </BooleanConfiguration>
-
-      <!-- Battery: icon with 0..4 bars (one glyph per level: <13, <38, <63, <88, else) left of the centre, percentage right. -->
-      <BooleanConfiguration id="battery">
-        <BooleanOption id="TRUE">
-          <Group x="0" y="76" width="450" height="34" name="battery">
+        </ListOption>
+        <ListOption id="battery">
+          <Group x="0" y="30" width="450" height="34" name="battery_s1">
             <!-- Exactly one level glyph is opaque: alpha from clamp() steps, no Condition needed. -->
-            <PartText x="0" y="0" width="217" height="34" name="battery_icon_0">
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_0_s1">
               <Transform target="alpha" value="255 * (1 - clamp([BATTERY_PERCENT] - 12, 0, 1))"/>
               <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
             </PartText>
-            <PartText x="0" y="0" width="217" height="34" name="battery_icon_1">
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_1_s1">
               <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 12, 0, 1) - clamp([BATTERY_PERCENT] - 37, 0, 1))"/>
               <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
             </PartText>
-            <PartText x="0" y="0" width="217" height="34" name="battery_icon_2">
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_2_s1">
               <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 37, 0, 1) - clamp([BATTERY_PERCENT] - 62, 0, 1))"/>
               <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
             </PartText>
-            <PartText x="0" y="0" width="217" height="34" name="battery_icon_3">
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_3_s1">
               <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 62, 0, 1) - clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
               <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
             </PartText>
-            <PartText x="0" y="0" width="217" height="34" name="battery_icon_4">
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_4_s1">
               <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
               <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
             </PartText>
-            <PartText x="233" y="0" width="217" height="34" name="battery_percent">
+            <PartText x="233" y="0" width="217" height="34" name="battery_percent_s1">
               <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
             </PartText>
           </Group>
-        </BooleanOption>
-      </BooleanConfiguration>
+        </ListOption>
+        <ListOption id="none"><Group x="0" y="0" width="1" height="1" name="none_s1"/></ListOption>
+      </ListConfiguration>
+
+      <ListConfiguration id="slot2">
+        <ListOption id="heart">
+          <Group x="0" y="76" width="450" height="34" name="heart_s2">
+            <PartText x="0" y="0" width="217" height="34" name="heart_icon_s2">
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
+            </PartText>
+            <PartText x="233" y="0" width="217" height="34" name="heart_rate_s2">
+              <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
+            </PartText>
+          </Group>
+        </ListOption>
+        <ListOption id="battery">
+          <Group x="0" y="76" width="450" height="34" name="battery_s2">
+            <!-- Exactly one level glyph is opaque: alpha from clamp() steps, no Condition needed. -->
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_0_s2">
+              <Transform target="alpha" value="255 * (1 - clamp([BATTERY_PERCENT] - 12, 0, 1))"/>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
+            </PartText>
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_1_s2">
+              <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 12, 0, 1) - clamp([BATTERY_PERCENT] - 37, 0, 1))"/>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
+            </PartText>
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_2_s2">
+              <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 37, 0, 1) - clamp([BATTERY_PERCENT] - 62, 0, 1))"/>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
+            </PartText>
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_3_s2">
+              <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 62, 0, 1) - clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
+            </PartText>
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_4_s2">
+              <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
+            </PartText>
+            <PartText x="233" y="0" width="217" height="34" name="battery_percent_s2">
+              <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+            </PartText>
+          </Group>
+        </ListOption>
+        <ListOption id="none"><Group x="0" y="0" width="1" height="1" name="none_s2"/></ListOption>
+      </ListConfiguration>
 
       <!-- Two-letter weekday ("Fr." / "Fri" -> "FR") above the first digit. -->
       <BooleanConfiguration id="weekday">
         <BooleanOption id="TRUE">
-          <PartText x="12" y="116" width="81" height="38" name="weekday">
-            <Text align="CENTER"><Font family="ghost8_prop" size="38" color="[CONFIGURATION.theme.0]">
+          <PartText x="12" y="117" width="81" height="37" name="weekday">
+            <Text align="CENTER"><Font family="ghost8_prop" size="37" color="[CONFIGURATION.theme.0]">
               <Upper><Template>%s<Parameter expression="subText([DAY_OF_WEEK_S], 0, 2)"/></Template></Upper>
             </Font></Text>
           </PartText>

@@ -27,4 +27,7 @@
   <string name="opt_high">Hoch</string>
   <string name="cfg_aod_date">Datum im Always-on</string>
   <string name="cfg_aod_dim">Helligkeit Always-on</string>
+  <string name="cfg_slot1">Oben 1</string>
+  <string name="cfg_slot2">Oben 2</string>
+  <string name="opt_none">Nichts</string>
 </resources>

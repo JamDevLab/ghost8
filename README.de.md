@@ -32,7 +32,8 @@ Ghost8 ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen L
 - **Puls und Akku (Balkensymbol)** oben, an der Mittellinie geteilt: Symbol links, Wert rechts. **Schritte** unten.
 - **Fünf Farbthemen**: Weiß, LCD-Grün, Bernstein, Rot, Cyan.
 - **Schrittziel** im Strich unter der Uhrzeit: Der erreichte Teil leuchtet, der Rest ist grau (optional).
-- **Ein- und ausblendbar**: Sekunden, Wochentag, Puls, Akku und Schritte. Die führende Null der Stunde lässt sich abschalten.
+- **Zwei Plätze oben**, jeweils mit Puls, Akku oder nichts, also auch in getauschter Reihenfolge.
+- **Ein- und ausblendbar**: Sekunden, Wochentag und Schritte. Die führende Null der Stunde lässt sich abschalten.
 - **Always-on-Modus**: die Uhrzeit an derselben Stelle, wahlweise mit Datum, in drei Helligkeitsstufen.
 - **Einstellungen auf Deutsch und Englisch.**
 
