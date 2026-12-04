@@ -43,8 +43,9 @@ package() {
   local out=.tools/build
   rm -rf "$out" && mkdir -p "$out" build
   "$BT/aapt2" compile --dir res -o "$out/res.zip"
+  # A new versionCode per build (minutes since 1970), otherwise the watch keeps its cached fonts.
   "$BT/aapt2" link -o "$out/unsigned.apk" -I "$PLATFORM/android.jar" \
-    --manifest AndroidManifest.xml "$out/res.zip"
+    --version-code "$(( $(date +%s) / 60 ))" --replace-version --manifest AndroidManifest.xml "$out/res.zip"
   "$BT/zipalign" -f -p 4 "$out/unsigned.apk" "$out/aligned.apk"
 
   local ks="${KEYSTORE:-.tools/debug.jks}"
