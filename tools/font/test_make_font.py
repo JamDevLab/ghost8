@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Checks the font generator: run with .venv/bin/python -m unittest discover tools/font"""
+"""Checks the font generator: run with .venv/bin/python -m unittest discover -s tools/font"""
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +7,10 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 
 import make_font as mf
+
+
+def points(polys):
+    return [p for poly in polys for p in poly if p != "hole"]
 
 
 class FontTest(unittest.TestCase):
@@ -18,30 +22,44 @@ class FontTest(unittest.TestCase):
         self.assertLessEqual(letter_segs, set(mf.ALL_14.split()))
 
     def test_characters_the_watch_face_needs(self):
-        needed = "0123456789:/%-! ~" + "MODIFRSATUWEH"  # digits, date, battery, weekdays DE/EN
-        for style, t in mf.STYLES.items():
-            shapes = mf.glyph_shapes(t)
-            for ch in needed:
-                self.assertIn(ch, shapes, f"{style} misses {ch!r}")
+        time_chars = "0123456789:8"
+        info_chars = "0123456789/%" + "MODIFRSATUWEH" + "".join(mf.BATTERY) + mf.HEART + mf.STEPS
+        fonts = mf.fonts()
+        for name in ("seglab_bold.ttf", "seglab_light.ttf"):
+            for ch in time_chars:
+                self.assertIn(ch, fonts[name][1], f"{name} misses {ch!r}")
+        for ch in info_chars:
+            self.assertIn(ch, fonts["seglab_prop.ttf"][1], f"prop misses {ch!r}")
 
-    def test_digits_are_monospaced(self):
-        shapes = mf.glyph_shapes(mf.STYLES["Bold"])
+    def test_time_digits_are_monospaced(self):
+        shapes = mf.glyph_shapes(mf.BOLD)
         widths = {shapes[c][0] for c in "0123456789 !~" + "".join(mf.LETTERS)}
         self.assertEqual(widths, {mf.DIGIT_ADVANCE})
 
+    def test_proportional_one_is_narrower(self):
+        prop = mf.fonts()["seglab_prop.ttf"][1]
+        self.assertLess(prop["1"][0], prop["8"][0])
+        for ch, (adv, polys) in prop.items():
+            xs = [x for x, _ in points(polys)]
+            if xs:  # ink starts at the side bearing and fits the advance
+                self.assertAlmostEqual(min(xs), mf.PROP_BEARING, msg=ch)
+                self.assertLessEqual(max(xs), adv, msg=ch)
+
     def test_segments_stay_inside_the_cell(self):
-        for t in mf.STYLES.values():
+        for t in (mf.BOLD, mf.LIGHT):
             for ch, (adv, polys) in mf.glyph_shapes(t).items():
-                for x, y in (p for poly in polys for p in poly if p != "hole"):
+                for x, y in points(polys):
                     self.assertTrue(0 <= x <= adv and mf.BOTTOM <= y <= mf.TOP, f"{ch!r} at {x},{y}")
 
     def test_built_font_maps_lower_case_and_metrics(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "f.ttf"
-            mf.build("Bold", mf.STYLES["Bold"], path)
+            style, shapes = mf.fonts()["seglab_prop.ttf"]
+            mf.build(style, shapes, path)
             font = TTFont(path)
             cmap = font.getBestCmap()
             self.assertEqual(cmap[ord("f")], cmap[ord("F")])
+            self.assertIn(ord(mf.HEART), cmap)
             self.assertEqual((font["hhea"].ascent, font["hhea"].descent), (1000, 0))
 
 

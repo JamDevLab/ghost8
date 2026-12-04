@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Generate the SegLab segment fonts (Bold for the display, Light for always-on).
+"""Generate the SegLab LCD segment fonts.
+
+- seglab_bold.ttf   monospaced, for the big time and its ghost digits
+- seglab_light.ttf  monospaced, thin segments for always-on
+- seglab_prop.ttf   proportional, with icons, for everything else (centred as one unit)
 
 Every glyph is a set of segments on one shared grid, so a ghost glyph ("8" for digits,
 "~" for letters) covers exactly the segments any other glyph can light. Metrics match
@@ -8,15 +12,17 @@ glyph fills its text box from top to bottom.
 
 Usage: .venv/bin/python tools/font/make_font.py   (writes res/font/seglab_*.ttf)
 """
+import math
 from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 FAMILY = "SegLab LCD"
-DIGIT_ADVANCE = 820
-LEFT, RIGHT, BOTTOM, TOP = 70, 750, 0, 1000
-GAP = 16
+LEFT, RIGHT, BOTTOM, TOP = 85, 715, 0, 1000  # digit cell: 0.63 wide per 1.0 high
+DIGIT_ADVANCE = 800
+GAP = 22  # space between neighbouring segments
+PROP_BEARING = 55  # side bearing of the proportional font
 
 # 7-segment digits: a top, b upper right, c lower right, d bottom, e lower left, f upper left, g middle.
 DIGITS = {
@@ -37,14 +43,47 @@ LETTERS = {
 GHOST_LETTER = "~"  # all 14 segments
 ALL_14 = "a b c d e f g1 g2 tv bv tl tr bl br"
 
+# Icons in the private use area, only in the proportional font.
+BATTERY = [chr(0xE000 + n) for n in range(5)]  # battery with 0..4 bars
+HEART, STEPS = "", ""
 
-def hexagon_h(x0, x1, cy, h):
-    """Horizontal segment with pointed ends, centre line at cy, half thickness h."""
-    return [(x0, cy), (x0 + h, cy + h), (x1 - h, cy + h), (x1, cy), (x1 - h, cy - h), (x0 + h, cy - h)]
+HOLE = ["hole"]  # marker in front of a polygon: wind it the other way to cut a hole
 
 
-def hexagon_v(cx, y0, y1, h):
-    return [(cx, y0), (cx - h, y0 + h), (cx - h, y1 - h), (cx, y1), (cx + h, y1 - h), (cx + h, y0 + h)]
+def segments(t):
+    """Polygons of every segment for stroke thickness t. Corners are mitered at 45 degrees."""
+    L, R, B, T, g, h = LEFT, RIGHT, BOTTOM, TOP, GAP, t / 2
+    ym, xc = (B + T) / 2, (L + R) / 2
+
+    def vertical(x_out, x_in, y_end, y_mid):
+        """Outer vertical: mitered at the corner (y_end), pointed towards the middle (y_mid)."""
+        s = 1 if y_end > y_mid else -1  # +1 = upper half
+        return [(x_out, y_end - s * g), (x_in, y_end - s * (t + g)),
+                (x_in, y_mid + s * (h + g)), ((x_out + x_in) / 2, y_mid + s * g), (x_out, y_mid + s * (h + g))]
+
+    def mid(x0, x1):
+        return [(x0, ym), (x0 + h, ym + h), (x1 - h, ym + h), (x1, ym), (x1 - h, ym - h), (x0 + h, ym - h)]
+
+    def centre(y0, y1):
+        return [(xc, y0), (xc + h, y0 + h), (xc + h, y1 - h), (xc, y1), (xc - h, y1 - h), (xc - h, y0 + h)]
+
+    # Diagonals fill the four boxes between the outer, middle and centre segments.
+    qx = (L + t + g, xc - h - g, xc + h + g, R - t - g)
+    qy_up, qy_lo = (ym + h + g, T - t - g), (B + t + g, ym - h - g)
+    w = min(t * 0.9, 0.55 * (qx[1] - qx[0]))
+    return {
+        "a": [(L + g, T), (R - g, T), (R - t - g, T - t), (L + t + g, T - t)],
+        "d": [(L + g, B), (L + t + g, B + t), (R - t - g, B + t), (R - g, B)],
+        "f": vertical(L, L + t, T, ym), "e": vertical(L, L + t, B, ym),
+        "b": vertical(R, R - t, T, ym), "c": vertical(R, R - t, B, ym),
+        "g": mid(L + h + g, R - h - g),
+        "g1": mid(L + h + g, xc - g), "g2": mid(xc + g, R - h - g),
+        "tv": centre(ym + g, T - t - g), "bv": centre(B + t + g, ym - g),
+        "tl": band(qx[0], qy_up[1], qx[1], qy_up[0], w),
+        "tr": band(qx[3], qy_up[1], qx[2], qy_up[0], w),
+        "bl": band(qx[0], qy_lo[0], qx[1], qy_lo[1], w),
+        "br": band(qx[3], qy_lo[0], qx[2], qy_lo[1], w),
+    }
 
 
 def band(ax, ay, bx, by, w):
@@ -53,65 +92,93 @@ def band(ax, ay, bx, by, w):
     return [(ax + sx * w, ay), (ax, ay), (ax, ay + sy * w), (bx - sx * w, by), (bx, by), (bx, by - sy * w)]
 
 
-def segments(t):
-    """Polygons of every segment for stroke thickness t."""
-    h = t / 2
-    xl, xr, yb, yt = LEFT + h, RIGHT - h, BOTTOM + h, TOP - h
-    ym, xc = (yt + yb) / 2, (xl + xr) / 2
-    g = GAP
-    # Inner quadrant boxes for the diagonals, clear of the surrounding segments.
-    qx0, qx1 = xl + h + g / 2, xc - h - g / 2
-    qx2, qx3 = xc + h + g / 2, xr - h - g / 2
-    qy0, qy1 = ym + h + g / 2, yt - h - g / 2  # upper half
-    qy2, qy3 = yb + h + g / 2, ym - h - g / 2  # lower half
-    w = min(t * 0.9, 0.55 * (qx1 - qx0))  # thick strokes would not fit the small boxes
-    return {
-        "a": hexagon_h(xl + g, xr - g, yt, h),
-        "d": hexagon_h(xl + g, xr - g, yb, h),
-        "g": hexagon_h(xl + g, xr - g, ym, h),
-        "g1": hexagon_h(xl + g, xc - g, ym, h),
-        "g2": hexagon_h(xc + g, xr - g, ym, h),
-        "b": hexagon_v(xr, ym + g, yt - g, h),
-        "c": hexagon_v(xr, yb + g, ym - g, h),
-        "e": hexagon_v(xl, yb + g, ym - g, h),
-        "f": hexagon_v(xl, ym + g, yt - g, h),
-        "tv": hexagon_v(xc, ym + g, yt - g, h),
-        "bv": hexagon_v(xc, yb + g, ym - g, h),
-        "tl": band(qx0, qy1, qx1, qy0, w),
-        "tr": band(qx3, qy1, qx2, qy0, w),
-        "bl": band(qx0, qy2, qx1, qy3, w),
-        "br": band(qx3, qy2, qx2, qy3, w),
-    }
+def slanted(x0, y0, x1, y1, w):
+    """Parallelogram stroke from (x0, y0) up to (x1, y1), w wide, with horizontal ends."""
+    return [(x0, y0), (x0 + w, y0), (x1 + w, y1), (x1, y1)]
 
 
 def square(cx, cy, s):
     return [(cx - s, cy - s), (cx - s, cy + s), (cx + s, cy + s), (cx + s, cy - s)]
 
 
-def glyph_shapes(t):
+def rect(x0, y0, x1, y1):
+    return [(x0, y0), (x0, y1), (x1, y1), (x1, y0)]
+
+
+def ellipse(cx, cy, rx, ry, n=28, tilt=0.0):
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        x, y = rx * math.cos(a), ry * math.sin(a)
+        pts.append((cx + x * math.cos(tilt) - y * math.sin(tilt), cy + x * math.sin(tilt) + y * math.cos(tilt)))
+    return pts
+
+
+def icons(t):
+    """Battery (0..4 bars), heart and steps, drawn in the same segment style."""
+    shapes = {}
+    wall, y0, y1, x1 = t * 0.6, 180, 820, 1250  # battery body
+    body, inner = rect(0, y0, x1, y1), HOLE + rect(wall, y0 + wall, x1 - wall, y1 - wall)
+    nub = rect(x1, 380, x1 + wall * 1.3, 620)
+    pad, step = wall + 2 * GAP, (x1 - 2 * wall - 2 * GAP) / 4
+    for n in range(5):
+        bars = [rect(pad + i * step, y0 + pad, pad + i * step + step - 2 * GAP, y1 - pad) for i in range(n)]
+        shapes[BATTERY[n]] = [body, inner, nub] + bars
+    # Heart: classic parametric curve, scaled into roughly 0..900 x 80..900.
+    pts = []
+    for i in range(60):
+        a = 2 * math.pi * i / 60
+        x = 16 * math.sin(a) ** 3
+        y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
+        pts.append((450 + x * 28, 520 + y * 28))
+    shapes[HEART] = [pts]
+    # Steps: two shoe soles, each a tilted ellipse with a separate heel.
+    shapes[STEPS] = [ellipse(250, 640, 150, 250, tilt=0.15), ellipse(250, 210, 120, 95),
+                     ellipse(650, 520, 150, 250, tilt=-0.15), ellipse(650, 100, 120, 95)]
+    return shapes
+
+
+def glyph_shapes(t, with_icons=False):
     """Map character -> (advance width, list of polygons)."""
     seg = segments(t)
+    lseg = segments(t * 0.72)  # letters: thinner, or the diagonals have no room
     shapes = {}
     for ch, segs in DIGITS.items():
         shapes[ch] = (DIGIT_ADVANCE, [seg[s] for s in segs])
     for ch, segs in LETTERS.items():
-        shapes[ch] = (DIGIT_ADVANCE, [seg[s] for s in segs.split()])
-    shapes[GHOST_LETTER] = (DIGIT_ADVANCE, [seg[s] for s in ALL_14.split()])
-    dot = max(t * 0.42, 34)
-    shapes[":"] = (260, [square(130, 300, dot), square(130, 700, dot)])
-    shapes["."] = (260, [square(130, dot, dot)])
-    # Slash and percent: one slanted stroke across the full height, like a long diagonal segment.
-    shapes["/"] = (420, [band(40, BOTTOM, 380, TOP, t * 1.1)])
+        shapes[ch] = (DIGIT_ADVANCE, [lseg[s] for s in segs.split()])
+    shapes[GHOST_LETTER] = (DIGIT_ADVANCE, [lseg[s] for s in ALL_14.split()])
+    dot = t / 2
+    shapes[":"] = (300, [square(150, 270, dot), square(150, 730, dot)])
+    shapes["."] = (300, [square(150, dot, dot)])
+    # Slash: two slanted segments with a gap in the middle, like an LCD's diagonal.
+    sw, x0, x1, ym = t * 1.05, 60, 400, (BOTTOM + TOP) / 2
+    slope = (x1 - x0) / (TOP - BOTTOM)
+    xg0, xg1 = x0 + slope * (ym - GAP - BOTTOM), x0 + slope * (ym + GAP - BOTTOM)
+    shapes["/"] = (round(x1 + sw + 60), [slanted(x0, BOTTOM, xg0, ym - GAP, sw), slanted(xg1, ym + GAP, x1, TOP, sw)])
     # "%" as "o/o": two hollow boxes (outer contour + reversed inner contour = hole) and a slash.
     ring, wall = 150, max(t * 0.55, 40)
     boxes = []
     for cx, cy in ((LEFT + ring, TOP - ring), (RIGHT - ring, BOTTOM + ring)):
         boxes += [square(cx, cy, ring), HOLE + square(cx, cy, ring - wall)]
-    shapes["%"] = (DIGIT_ADVANCE, [band(LEFT + 230, BOTTOM, RIGHT - 230, TOP, t * 0.7)] + boxes)
+    shapes["%"] = (DIGIT_ADVANCE, [band(LEFT + 210, BOTTOM, RIGHT - 210, TOP, t * 0.7)] + boxes)
+    if with_icons:
+        shapes.update({ch: (0, polys) for ch, polys in icons(t).items()})
     return shapes
 
 
-HOLE = ["hole"]  # marker in front of a polygon: wind it the other way to cut a hole
+def proportional(shapes):
+    """Shift every glyph to a fixed side bearing and size its advance to the ink."""
+    out = {}
+    for ch, (adv, polys) in shapes.items():
+        xs = [p[0] for poly in polys for p in poly if p != "hole"]
+        if not xs:
+            out[ch] = (300, polys)  # space and "!"
+            continue
+        dx = PROP_BEARING - min(xs)
+        moved = [[p if p == "hole" else (p[0] + dx, p[1]) for p in poly] for poly in polys]
+        out[ch] = (round(max(xs) - min(xs) + 2 * PROP_BEARING), moved)
+    return out
 
 
 def clockwise(poly):
@@ -122,16 +189,14 @@ def clockwise(poly):
     return poly if (area < 0) != hole else poly[::-1]
 
 
-def build(style, thickness, path):
-    shapes = glyph_shapes(thickness)
+def build(style, shapes, path):
     names = {ch: f"uni{ord(ch):04X}" for ch in shapes}
     order = [".notdef"] + list(names.values())
     cmap = {ord(ch): name for ch, name in names.items()}
-    cmap.update({ord(ch.lower()): name for ch, name in names.items() if ch.isalpha()})
+    cmap.update({ord(ch.lower()): name for ch, name in names.items() if ch.isascii() and ch.isalpha()})
 
     glyphs, metrics = {}, {}
-    notdef = TTGlyphPen(None)
-    glyphs[".notdef"], metrics[".notdef"] = notdef.glyph(), (DIGIT_ADVANCE, 0)
+    glyphs[".notdef"], metrics[".notdef"] = TTGlyphPen(None).glyph(), (DIGIT_ADVANCE, 0)
     for ch, (advance, polys) in shapes.items():
         pen = TTGlyphPen(None)
         for poly in polys:
@@ -154,15 +219,25 @@ def build(style, thickness, path):
                        "copyright": "Copyright (C) 2026 JamDevLab",
                        "licenseDescription": "AGPL-3.0-or-later"})
     fb.setupOS2(sTypoAscender=1000, sTypoDescender=0, sTypoLineGap=0,
-                usWinAscent=1000, usWinDescent=0, usWeightClass=700 if style == "Bold" else 300)
+                usWinAscent=1000, usWinDescent=0, usWeightClass=300 if style == "Light" else 700)
     fb.setupPost()
     fb.save(path)
 
 
-STYLES = {"Bold": 130, "Light": 56}
+BOLD, LIGHT = 145, 60  # segment thickness
+
+
+def fonts():
+    """File name -> (style, glyph shapes)."""
+    return {
+        "seglab_bold.ttf": ("Bold", glyph_shapes(BOLD)),
+        "seglab_light.ttf": ("Light", glyph_shapes(LIGHT)),
+        "seglab_prop.ttf": ("Proportional", proportional(glyph_shapes(BOLD, with_icons=True))),
+    }
+
 
 if __name__ == "__main__":
     out = Path(__file__).resolve().parents[2] / "res" / "font"
-    for style, thickness in STYLES.items():
-        build(style, thickness, out / f"seglab_{style.lower()}.ttf")
-        print(out / f"seglab_{style.lower()}.ttf")
+    for name, (style, shapes) in fonts().items():
+        build(style, shapes, out / name)
+        print(out / name)
