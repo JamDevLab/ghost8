@@ -37,41 +37,41 @@
       <ColorOption id="cyan" displayName="@string/theme_cyan" colors="#FF3DDCFF #FF0D3F4C #FF16525E"/>
     </ColorConfiguration>
     <ListConfiguration id="ghostlevel" displayName="@string/cfg_ghost" defaultValue="medium">
-      <ListOption id="off" displayName="@string/opt_off"/>
-      <ListOption id="low" displayName="@string/opt_low"/>
-      <ListOption id="medium" displayName="@string/opt_medium"/>
-      <ListOption id="high" displayName="@string/opt_high"/>
+      <ListOption id="off" icon="icon_ghost_off" displayName="@string/opt_off"/>
+      <ListOption id="low" icon="icon_ghost_low" displayName="@string/opt_low"/>
+      <ListOption id="medium" icon="icon_ghost_medium" displayName="@string/opt_medium"/>
+      <ListOption id="high" icon="icon_ghost_high" displayName="@string/opt_high"/>
     </ListConfiguration>
     <BooleanConfiguration id="leadingzero" displayName="@string/cfg_leadingzero" defaultValue="TRUE"/>
     <ListConfiguration id="dateformat" displayName="@string/cfg_dateformat" defaultValue="dmy">
-      <ListOption id="dmy" displayName="@string/date_dmy"/>
-      <ListOption id="dmy_dot" displayName="@string/date_dmy_dot"/>
-      <ListOption id="dmy_dash" displayName="@string/date_dmy_dash"/>
-      <ListOption id="mdy" displayName="@string/date_mdy"/>
-      <ListOption id="ymd" displayName="@string/date_ymd"/>
+      <ListOption id="dmy" icon="icon_date_dmy" displayName="@string/date_dmy"/>
+      <ListOption id="dmy_dot" icon="icon_date_dmy_dot" displayName="@string/date_dmy_dot"/>
+      <ListOption id="dmy_dash" icon="icon_date_dmy_dash" displayName="@string/date_dmy_dash"/>
+      <ListOption id="mdy" icon="icon_date_mdy" displayName="@string/date_mdy"/>
+      <ListOption id="ymd" icon="icon_date_ymd" displayName="@string/date_ymd"/>
     </ListConfiguration>
     <BooleanConfiguration id="topcenter" displayName="@string/cfg_topcenter" defaultValue="FALSE"/>
     <BooleanConfiguration id="seconds" displayName="@string/cfg_seconds" defaultValue="TRUE"/>
     <BooleanConfiguration id="weekday" displayName="@string/cfg_weekday" defaultValue="TRUE"/>
     <ListConfiguration id="slot1" displayName="@string/cfg_slot1" defaultValue="heart">
-      <ListOption id="heart" displayName="@string/cfg_heart"/>
-      <ListOption id="battery" displayName="@string/cfg_battery"/>
-      <ListOption id="notifications" displayName="@string/opt_notifications"/>
-      <ListOption id="none" displayName="@string/opt_none"/>
+      <ListOption id="heart" icon="icon_slot_heart" displayName="@string/cfg_heart"/>
+      <ListOption id="battery" icon="icon_slot_battery" displayName="@string/cfg_battery"/>
+      <ListOption id="notifications" icon="icon_slot_notifications" displayName="@string/opt_notifications"/>
+      <ListOption id="none" icon="icon_slot_none" displayName="@string/opt_none"/>
     </ListConfiguration>
     <ListConfiguration id="slot2" displayName="@string/cfg_slot2" defaultValue="battery">
-      <ListOption id="heart" displayName="@string/cfg_heart"/>
-      <ListOption id="battery" displayName="@string/cfg_battery"/>
-      <ListOption id="notifications" displayName="@string/opt_notifications"/>
-      <ListOption id="none" displayName="@string/opt_none"/>
+      <ListOption id="heart" icon="icon_slot_heart" displayName="@string/cfg_heart"/>
+      <ListOption id="battery" icon="icon_slot_battery" displayName="@string/cfg_battery"/>
+      <ListOption id="notifications" icon="icon_slot_notifications" displayName="@string/opt_notifications"/>
+      <ListOption id="none" icon="icon_slot_none" displayName="@string/opt_none"/>
     </ListConfiguration>
     <BooleanConfiguration id="steps" displayName="@string/cfg_steps" defaultValue="TRUE"/>
     <BooleanConfiguration id="stepgoal" displayName="@string/cfg_stepgoal" defaultValue="FALSE"/>
     <BooleanConfiguration id="aoddate" displayName="@string/cfg_aod_date" defaultValue="FALSE"/>
     <ListConfiguration id="aoddim" displayName="@string/cfg_aod_dim" defaultValue="medium">
-      <ListOption id="low" displayName="@string/opt_low"/>
-      <ListOption id="medium" displayName="@string/opt_medium"/>
-      <ListOption id="high" displayName="@string/opt_high"/>
+      <ListOption id="low" icon="icon_aod_low" displayName="@string/opt_low"/>
+      <ListOption id="medium" icon="icon_aod_medium" displayName="@string/opt_medium"/>
+      <ListOption id="high" icon="icon_aod_high" displayName="@string/opt_high"/>
     </ListConfiguration>
   </UserConfigurations>
 

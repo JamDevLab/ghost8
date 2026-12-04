@@ -67,6 +67,7 @@ Voraussetzungen: Java 17+, Android SDK (build-tools und eine Plattform), Google 
 ./build.sh validate      # Tests: WFF-Schema-Validator
 ./build.sh               # build/ghost8-<version>.apk, prüft auch den Speicherbedarf (Google-Tool)
 tools/preview.sh all     # Vorschau und docs/screenshots neu aus der XML erzeugen
+tools/icons.sh           # Symbole der Einstellungen (res/drawable-nodpi/icon_*.png) neu erzeugen
 python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 .venv/bin/python -m unittest discover -s tools/font   # Tests der Schrift
 .venv/bin/python tools/font/make_font.py              # res/font/ghost8_*.ttf neu erzeugen

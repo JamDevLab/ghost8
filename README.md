@@ -67,6 +67,7 @@ Requirements: Java 17+, Android SDK (build-tools and one platform), Google Chrom
 ./build.sh validate      # tests: WFF schema validator
 ./build.sh               # build/ghost8-<version>.apk, also runs Google's memory footprint check
 tools/preview.sh all     # re-render the picker preview and docs/screenshots from the XML
+tools/icons.sh           # re-render the settings option icons (res/drawable-nodpi/icon_*.png)
 python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 .venv/bin/python -m unittest discover -s tools/font   # font tests
 .venv/bin/python tools/font/make_font.py              # regenerate res/font/ghost8_*.ttf

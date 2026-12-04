@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Draws one 128 x 128 option icon for the watch face editor with the Ghost8 fonts (see tools/icons.sh).
+  Hash options: t = lit text, a = its alpha 0..255, g = ghost text behind it, ga = ghost alpha,
+  f = bold | prop (font), s = font size in px (shrunk until the text fits).
+-->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: bold; src: url(../res/font/ghost8_bold.ttf); }
+  @font-face { font-family: prop; src: url(../res/font/ghost8_prop.ttf); }
+  html, body { margin: 0; background: transparent; }
+</style>
+<canvas id="c" width="128" height="128"></canvas>
+<script>
+const o = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const fam = o.f ?? 'prop';
+document.fonts.load(`20px ${fam}`, o.t ?? '8').then(() => {
+  const ctx = document.getElementById('c').getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.roundRect(0, 0, 128, 128, 28); ctx.fill();
+  let size = +(o.s ?? 56);
+  const fit = t => { ctx.font = `${size}px ${fam}`; return ctx.measureText(t).width <= 108; };
+  while (!fit(o.g || o.t || '') && size > 8) size--;
+  ctx.textAlign = 'center';
+  const y = 64 + size / 2; // glyphs fill exactly one em above the baseline (descent 0)
+  if (o.g) { ctx.fillStyle = `rgba(51,51,51,${(+(o.ga ?? 255)) / 255})`; ctx.fillText(o.g, 64, y); }
+  ctx.fillStyle = `rgba(255,255,255,${(+(o.a ?? 255)) / 255})`;
+  ctx.fillText(o.t ?? '', 64, y);
+  document.title = 'ready';
+});
+</script>
