@@ -23,7 +23,7 @@ class FontTest(unittest.TestCase):
 
     def test_characters_the_watch_face_needs(self):
         time_chars = "0123456789:8"
-        info_chars = "0123456789/%" + "MODIFRSATUWEH" + "".join(mf.BATTERY) + mf.HEART + mf.STEPS + mf.BOLT + mf.BELL
+        info_chars = "0123456789/%" + "MODIFRSATUWEH" + "".join(mf.BATTERY) + mf.HEART + mf.STEPS + mf.BOLT + mf.BELL + mf.BATTERY_CHARGING
         fonts = mf.fonts()
         for name in ("ghost8_bold.ttf",):
             for ch in time_chars:

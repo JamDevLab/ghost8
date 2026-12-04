@@ -7,7 +7,7 @@
   - ghost8_bold: monospaced. Digit advance 0.8 em with the ink at 0.085..0.715,
     ":" 0.3 em. The ghost "88:88" therefore lines up with the real time in the same box,
     and every digit of the time and seconds keeps its place.
-  - ghost8_prop: proportional, plus icons U+E000..E004 (battery 0..4 bars), U+E010 (heart),
+  - ghost8_prop: proportional, plus icons U+E000..E004 (battery 0..4 bars), U+E005 (charging battery), U+E010 (heart),
     U+E011 (steps), U+E012 (bolt) and U+E013 (bell), so "icon + value" is centred as one unit whatever the digit count.
 
   Layout (450 x 450): time 128 px high at y 161..289, ink x 12..438. Weekday and seconds are
@@ -124,8 +124,8 @@
 
       <!-- Two top slots (heart rate, battery, notifications or nothing). Split at the centre line
            (icon left, value right) or, with "topcenter", icon and value centred as one unit.
-           Battery: exactly one level glyph is opaque (alpha from clamp() steps); a bolt follows
-           the value while charging. -->
+           Battery: exactly one level glyph is opaque (alpha from clamp() steps); while charging
+           the battery with a bolt inside (U+E005) replaces it. -->
       <ListConfiguration id="slot1">
         <ListOption id="heart">
           <Group x="0" y="30" width="450" height="34" name="heart_s1">
@@ -160,28 +160,11 @@
                       <Expression name="charging">[BATTERY_CHARGING_STATUS]</Expression>
                     </Expressions>
                     <Compare expression="charging">
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon0_s1_chg">
-                        <Transform target="alpha" value="255 * (1 - clamp([BATTERY_PERCENT] - 12, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon1_s1_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 12, 0, 1) - clamp([BATTERY_PERCENT] - 37, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon2_s1_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 37, 0, 1) - clamp([BATTERY_PERCENT] - 62, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon3_s1_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 62, 0, 1) - clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon4_s1_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
+                      <PartText x="0" y="0" width="217" height="34" name="battery_iconchg_s1_chg">
+                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE005;</Font></Text>
                       </PartText>
                       <PartText x="233" y="0" width="217" height="34" name="battery_value_s1_chg">
-                        <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+                        <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
                       </PartText>
                     </Compare>
                     <Default>
@@ -219,25 +202,8 @@
                       <Expression name="charging">[BATTERY_CHARGING_STATUS]</Expression>
                     </Expressions>
                     <Compare expression="charging">
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c0_s1_chg">
-                        <Transform target="alpha" value="255 * (1 - clamp([BATTERY_PERCENT] - 12, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE000; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c1_s1_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 12, 0, 1) - clamp([BATTERY_PERCENT] - 37, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE001; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c2_s1_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 37, 0, 1) - clamp([BATTERY_PERCENT] - 62, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE002; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c3_s1_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 62, 0, 1) - clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE003; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c4_s1_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE004; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+                      <PartText x="0" y="0" width="450" height="34" name="battery_cchg_s1_chg">
+                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE005; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
                       </PartText>
                     </Compare>
                     <Default>
@@ -328,28 +294,11 @@
                       <Expression name="charging">[BATTERY_CHARGING_STATUS]</Expression>
                     </Expressions>
                     <Compare expression="charging">
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon0_s2_chg">
-                        <Transform target="alpha" value="255 * (1 - clamp([BATTERY_PERCENT] - 12, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon1_s2_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 12, 0, 1) - clamp([BATTERY_PERCENT] - 37, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon2_s2_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 37, 0, 1) - clamp([BATTERY_PERCENT] - 62, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon3_s2_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 62, 0, 1) - clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="217" height="34" name="battery_icon4_s2_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
+                      <PartText x="0" y="0" width="217" height="34" name="battery_iconchg_s2_chg">
+                        <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE005;</Font></Text>
                       </PartText>
                       <PartText x="233" y="0" width="217" height="34" name="battery_value_s2_chg">
-                        <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+                        <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
                       </PartText>
                     </Compare>
                     <Default>
@@ -387,25 +336,8 @@
                       <Expression name="charging">[BATTERY_CHARGING_STATUS]</Expression>
                     </Expressions>
                     <Compare expression="charging">
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c0_s2_chg">
-                        <Transform target="alpha" value="255 * (1 - clamp([BATTERY_PERCENT] - 12, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE000; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c1_s2_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 12, 0, 1) - clamp([BATTERY_PERCENT] - 37, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE001; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c2_s2_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 37, 0, 1) - clamp([BATTERY_PERCENT] - 62, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE002; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c3_s2_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 62, 0, 1) - clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE003; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-                      </PartText>
-                      <PartText x="0" y="0" width="450" height="34" name="battery_c4_s2_chg">
-                        <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE004; %s%%&#xE012;<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+                      <PartText x="0" y="0" width="450" height="34" name="battery_cchg_s2_chg">
+                        <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>&#xE005; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
                       </PartText>
                     </Compare>
                     <Default>

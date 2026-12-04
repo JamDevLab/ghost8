@@ -44,6 +44,7 @@ ALL_14 = "a b c d e f g1 g2 tv bv tl tr bl br"
 
 # Icons in the private use area, only in the proportional font.
 BATTERY = [chr(0xE000 + n) for n in range(5)]  # battery with 0..4 bars
+BATTERY_CHARGING = "\uE005"  # battery outline with a bolt instead of bars
 HEART, STEPS, BOLT, BELL = "\uE010", "\uE011", "\uE012", "\uE013"
 
 HOLE = ["hole"]  # marker in front of a polygon: wind it the other way to cut a hole
@@ -132,7 +133,12 @@ def icons(t):
     shapes[STEPS] = [ellipse(250, 640, 150, 250, tilt=0.15), ellipse(250, 210, 120, 95),
                      ellipse(650, 520, 150, 250, tilt=-0.15), ellipse(650, 100, 120, 95)]
     # Bolt (charging): a zigzag from top right to bottom left.
-    shapes[BOLT] = [[(560, 940), (180, 430), (420, 430), (300, 60), (680, 570), (440, 570), (700, 940)]]
+    bolt = [(560, 940), (180, 430), (420, 430), (300, 60), (680, 570), (440, 570), (700, 940)]
+    shapes[BOLT] = [bolt]
+    # Charging battery: the bolt, scaled to the inside of the body, replaces the bars.
+    k, m = (y1 - y0 - 2 * wall - 4 * GAP) / 880, wall + 2 * GAP  # fills the inside, GAP away from the wall
+    shapes[BATTERY_CHARGING] = [body, inner, nub,
+                                [(x1 / 2 + (x - 440) * k * 2, y0 + m + (y - 60) * k) for x, y in bolt]]
     # Bell (notifications): rim, dome, knob on top and a separate clapper.
     dome = [(400 + 240 * math.cos(math.pi * i / 16), 700 + 200 * math.sin(math.pi * i / 16)) for i in range(17)]
     shapes[BELL] = [[(0, 230), (800, 230), (800, 320), (700, 360), (640, 700)] + dome[1:-1] +
