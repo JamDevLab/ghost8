@@ -19,7 +19,7 @@ SegLab ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen L
 <p>
 <img src="docs/screenshots/white.png" width="200" alt="Thema Weiß">
 <img src="docs/screenshots/green.png" width="200" alt="Thema LCD-Grün">
-<img src="docs/screenshots/amber-ring.png" width="200" alt="Thema Bernstein mit Schrittziel-Ring">
+<img src="docs/screenshots/amber.png" width="200" alt="Thema Bernstein">
 <img src="docs/screenshots/ambient.png" width="200" alt="Always-on-Anzeige">
 </p>
 
@@ -31,7 +31,8 @@ SegLab ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen L
 - **Eigene Segmentschrift**: aus Code erzeugt, im Stil klassischer LCD-Uhren, mit echtem `/` und `%`. Alles außer der Uhrzeit nutzt einen proportionalen Schnitt, damit Werte und Symbole mittig bleiben.
 - **Puls und Akku (Balkensymbol)** oben, an der Mittellinie geteilt: Symbol links, Wert rechts. **Schritte** unten.
 - **Fünf Farbthemen**: Weiß, LCD-Grün, Bernstein, Rot, Cyan.
-- **Schrittziel-Ring** am Rand (optional).
+- **Schrittziel** im Strich unter der Uhrzeit: Der erreichte Teil leuchtet, der Rest ist grau (optional).
+- **Ein- und ausblendbar**: Sekunden, Wochentag, Puls, Akku und Schritte.
 - **Always-on-Modus**: nur die Uhrzeit, gedimmt, an derselben Stelle.
 - **Einstellungen auf Deutsch und Englisch.**
 

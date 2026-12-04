@@ -9,5 +9,9 @@
   <string name="theme_cyan">Cyan</string>
   <string name="cfg_ghost">Geistersegmente</string>
   <string name="cfg_seconds">Sekunden</string>
-  <string name="cfg_ring">Schrittziel-Ring</string>
+  <string name="cfg_weekday">Wochentag</string>
+  <string name="cfg_heart">Puls</string>
+  <string name="cfg_battery">Akku</string>
+  <string name="cfg_steps">Schritte</string>
+  <string name="cfg_stepgoal">Schrittziel im Strich</string>
 </resources>

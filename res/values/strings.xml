@@ -9,5 +9,9 @@
   <string name="theme_cyan">Cyan</string>
   <string name="cfg_ghost">Ghost segments</string>
   <string name="cfg_seconds">Seconds</string>
-  <string name="cfg_ring">Step goal ring</string>
+  <string name="cfg_weekday">Weekday</string>
+  <string name="cfg_heart">Heart rate</string>
+  <string name="cfg_battery">Battery</string>
+  <string name="cfg_steps">Steps</string>
+  <string name="cfg_stepgoal">Step goal on the line</string>
 </resources>

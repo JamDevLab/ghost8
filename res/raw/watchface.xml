@@ -5,7 +5,8 @@
 
   Fonts (tools/font/make_font.py), 1000 units per em, glyphs fill exactly 1 em:
   - seglab_bold: monospaced. Digit advance 0.8 em with the ink at 0.085..0.715,
-    ":" 0.3 em. The ghost "88:88" therefore lines up with the real time in the same box.
+    ":" 0.3 em. The ghost "88:88" therefore lines up with the real time in the same box,
+    and every digit of the time and seconds keeps its place.
   - seglab_prop: proportional, plus icons U+E000..E004 (battery 0..4 bars), U+E010 (heart)
     and U+E011 (steps), so "icon + value" is centred as one unit whatever the digit count.
 
@@ -13,7 +14,8 @@
   centred above the first (x 12..93) and last (x 357..438) digit. Heart rate (y 36) and
   battery (y 80) are split at x 225: icon ends 8 px left of it, value starts 8 px right.
 
-  Theme colors: [CONFIGURATION.theme.0] = lit segments, [CONFIGURATION.theme.1] = ghost segments.
+  Theme colors: [CONFIGURATION.theme.0] = lit, .1 = ghost segments, .2 = dim grey for the
+  part of the step goal line that is not reached yet.
 -->
 <WatchFace width="450" height="450" clipShape="CIRCLE">
   <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
@@ -22,34 +24,22 @@
 
   <UserConfigurations>
     <ColorConfiguration id="theme" displayName="@string/cfg_theme" defaultValue="white">
-      <ColorOption id="white" displayName="@string/theme_white" colors="#FFFFFFFF #FF1C1C1C"/>
-      <ColorOption id="green" displayName="@string/theme_green" colors="#FF7CFF6B #FF0F2410"/>
-      <ColorOption id="amber" displayName="@string/theme_amber" colors="#FFFFB000 #FF2A1D00"/>
-      <ColorOption id="red" displayName="@string/theme_red" colors="#FFFF4A3D #FF2A0B08"/>
-      <ColorOption id="cyan" displayName="@string/theme_cyan" colors="#FF3DDCFF #FF07232A"/>
+      <ColorOption id="white" displayName="@string/theme_white" colors="#FFFFFFFF #FF1C1C1C #FF5A5A5A"/>
+      <ColorOption id="green" displayName="@string/theme_green" colors="#FF7CFF6B #FF0F2410 #FF2F5C29"/>
+      <ColorOption id="amber" displayName="@string/theme_amber" colors="#FFFFB000 #FF2A1D00 #FF5E4100"/>
+      <ColorOption id="red" displayName="@string/theme_red" colors="#FFFF4A3D #FF2A0B08 #FF5E1C17"/>
+      <ColorOption id="cyan" displayName="@string/theme_cyan" colors="#FF3DDCFF #FF07232A #FF16525E"/>
     </ColorConfiguration>
     <BooleanConfiguration id="ghost" displayName="@string/cfg_ghost" defaultValue="TRUE"/>
     <BooleanConfiguration id="seconds" displayName="@string/cfg_seconds" defaultValue="TRUE"/>
-    <BooleanConfiguration id="ring" displayName="@string/cfg_ring" defaultValue="FALSE"/>
+    <BooleanConfiguration id="weekday" displayName="@string/cfg_weekday" defaultValue="TRUE"/>
+    <BooleanConfiguration id="heart" displayName="@string/cfg_heart" defaultValue="TRUE"/>
+    <BooleanConfiguration id="battery" displayName="@string/cfg_battery" defaultValue="TRUE"/>
+    <BooleanConfiguration id="steps" displayName="@string/cfg_steps" defaultValue="TRUE"/>
+    <BooleanConfiguration id="stepgoal" displayName="@string/cfg_stepgoal" defaultValue="TRUE"/>
   </UserConfigurations>
 
   <Scene backgroundColor="#FF000000">
-
-    <!-- Step goal ring along the bezel (optional). -->
-    <BooleanConfiguration id="ring">
-      <BooleanOption id="TRUE">
-        <PartDraw x="0" y="0" width="450" height="450" name="step_ring">
-          <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <Arc centerX="225" centerY="225" width="436" height="436" startAngle="0" endAngle="360">
-            <Stroke color="[CONFIGURATION.theme.1]" thickness="6"/>
-          </Arc>
-          <Arc centerX="225" centerY="225" width="436" height="436" startAngle="0" endAngle="0">
-            <Transform target="endAngle" value="clamp([STEP_PERCENT], 0, 100) * 3.6"/>
-            <Stroke color="[CONFIGURATION.theme.0]" thickness="6" cap="ROUND"/>
-          </Arc>
-        </PartDraw>
-      </BooleanOption>
-    </BooleanConfiguration>
 
     <!-- Ghost segments behind hours and minutes, like a real LCD. -->
     <BooleanConfiguration id="ghost">
@@ -61,12 +51,13 @@
       </BooleanOption>
     </BooleanConfiguration>
 
+    <!-- Seconds above the last digit, monospaced so they never shift. -->
     <BooleanConfiguration id="seconds">
       <BooleanOption id="TRUE">
         <DigitalClock x="357" y="117" width="81" height="36">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
           <TimeText format="ss" align="CENTER" x="0" y="0" width="81" height="36">
-            <Font family="seglab_prop" size="36" color="[CONFIGURATION.theme.0]"/>
+            <Font family="seglab_bold" size="36" color="[CONFIGURATION.theme.0]"/>
           </TimeText>
         </DigitalClock>
       </BooleanOption>
@@ -77,63 +68,95 @@
       <Variant mode="AMBIENT" target="alpha" value="0"/>
 
       <!-- Heart rate and battery, split at the centre line: icon left, value right. -->
-      <PartText x="0" y="36" width="217" height="30" name="heart_icon">
-        <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
-      </PartText>
-      <PartText x="233" y="36" width="217" height="30" name="heart_rate">
-        <Text align="START"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
-      </PartText>
+      <BooleanConfiguration id="heart">
+        <BooleanOption id="TRUE">
+          <Group x="0" y="36" width="450" height="30" name="heart">
+            <PartText x="0" y="0" width="217" height="30" name="heart_icon">
+              <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
+            </PartText>
+            <PartText x="233" y="0" width="217" height="30" name="heart_rate">
+              <Text align="START"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
+            </PartText>
+          </Group>
+        </BooleanOption>
+      </BooleanConfiguration>
 
       <!-- Battery: icon with 0..4 bars (one glyph per level) left of the centre, percentage right. -->
-      <Condition>
-        <Expressions>
-          <Expression name="bars4">[BATTERY_PERCENT] &gt;= 88</Expression>
-          <Expression name="bars3">[BATTERY_PERCENT] &gt;= 63</Expression>
-          <Expression name="bars2">[BATTERY_PERCENT] &gt;= 38</Expression>
-          <Expression name="bars1">[BATTERY_PERCENT] &gt;= 13</Expression>
-        </Expressions>
-        <Compare expression="bars4">
-          <PartText x="0" y="80" width="217" height="30" name="battery_icon_4">
-            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
-          </PartText>
-        </Compare>
-        <Compare expression="bars3">
-          <PartText x="0" y="80" width="217" height="30" name="battery_icon_3">
-            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
-          </PartText>
-        </Compare>
-        <Compare expression="bars2">
-          <PartText x="0" y="80" width="217" height="30" name="battery_icon_2">
-            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
-          </PartText>
-        </Compare>
-        <Compare expression="bars1">
-          <PartText x="0" y="80" width="217" height="30" name="battery_icon_1">
-            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
-          </PartText>
-        </Compare>
-        <Default>
-          <PartText x="0" y="80" width="217" height="30" name="battery_icon_0">
-            <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
-          </PartText>
-        </Default>
-      </Condition>
-      <PartText x="233" y="80" width="217" height="30" name="battery_percent">
-        <Text align="START"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
-      </PartText>
+      <BooleanConfiguration id="battery">
+        <BooleanOption id="TRUE">
+          <Group x="0" y="80" width="450" height="30" name="battery">
+            <Condition>
+              <Expressions>
+                <Expression name="bars4">[BATTERY_PERCENT] &gt;= 88</Expression>
+                <Expression name="bars3">[BATTERY_PERCENT] &gt;= 63</Expression>
+                <Expression name="bars2">[BATTERY_PERCENT] &gt;= 38</Expression>
+                <Expression name="bars1">[BATTERY_PERCENT] &gt;= 13</Expression>
+              </Expressions>
+              <Compare expression="bars4">
+                <PartText x="0" y="0" width="217" height="30" name="battery_icon_4">
+                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
+                </PartText>
+              </Compare>
+              <Compare expression="bars3">
+                <PartText x="0" y="0" width="217" height="30" name="battery_icon_3">
+                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
+                </PartText>
+              </Compare>
+              <Compare expression="bars2">
+                <PartText x="0" y="0" width="217" height="30" name="battery_icon_2">
+                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
+                </PartText>
+              </Compare>
+              <Compare expression="bars1">
+                <PartText x="0" y="0" width="217" height="30" name="battery_icon_1">
+                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
+                </PartText>
+              </Compare>
+              <Default>
+                <PartText x="0" y="0" width="217" height="30" name="battery_icon_0">
+                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
+                </PartText>
+              </Default>
+            </Condition>
+            <PartText x="233" y="0" width="217" height="30" name="battery_percent">
+              <Text align="START"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+            </PartText>
+          </Group>
+        </BooleanOption>
+      </BooleanConfiguration>
 
       <!-- Two-letter weekday ("Fr." / "Fri" -> "FR") above the first digit. -->
-      <PartText x="12" y="117" width="81" height="36" name="weekday">
-        <Text align="CENTER"><Font family="seglab_prop" size="36" color="[CONFIGURATION.theme.0]">
-          <Upper><Template>%s<Parameter expression="subText([DAY_OF_WEEK_S], 0, 2)"/></Template></Upper>
-        </Font></Text>
-      </PartText>
+      <BooleanConfiguration id="weekday">
+        <BooleanOption id="TRUE">
+          <PartText x="12" y="117" width="81" height="36" name="weekday">
+            <Text align="CENTER"><Font family="seglab_prop" size="36" color="[CONFIGURATION.theme.0]">
+              <Upper><Template>%s<Parameter expression="subText([DAY_OF_WEEK_S], 0, 2)"/></Template></Upper>
+            </Font></Text>
+          </PartText>
+        </BooleanOption>
+      </BooleanConfiguration>
 
-      <PartDraw x="75" y="299" width="300" height="3" name="divider">
-        <Rectangle x="0" y="0" width="300" height="3">
-          <Fill color="[CONFIGURATION.theme.0]"/>
-        </Rectangle>
-      </PartDraw>
+      <!-- Divider: a plain line, or the step goal (reached part lit, the rest grey). -->
+      <BooleanConfiguration id="stepgoal">
+        <BooleanOption id="TRUE">
+          <PartDraw x="75" y="299" width="300" height="3" name="step_goal">
+            <Rectangle x="0" y="0" width="300" height="3">
+              <Fill color="[CONFIGURATION.theme.2]"/>
+            </Rectangle>
+            <Rectangle x="0" y="0" width="300" height="3">
+              <Transform target="width" value="clamp([STEP_PERCENT], 0, 100) * 3"/>
+              <Fill color="[CONFIGURATION.theme.0]"/>
+            </Rectangle>
+          </PartDraw>
+        </BooleanOption>
+        <BooleanOption id="FALSE">
+          <PartDraw x="75" y="299" width="300" height="3" name="divider">
+            <Rectangle x="0" y="0" width="300" height="3">
+              <Fill color="[CONFIGURATION.theme.0]"/>
+            </Rectangle>
+          </PartDraw>
+        </BooleanOption>
+      </BooleanConfiguration>
 
       <PartText x="0" y="309" width="450" height="46" name="date">
         <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
@@ -141,11 +164,15 @@
         </Font></Text>
       </PartText>
 
-      <PartText x="0" y="376" width="450" height="30" name="steps">
-        <Text align="CENTER"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">
-          <Template>&#xE011; %s<Parameter expression="[STEP_COUNT]"/></Template>
-        </Font></Text>
-      </PartText>
+      <BooleanConfiguration id="steps">
+        <BooleanOption id="TRUE">
+          <PartText x="0" y="376" width="450" height="30" name="steps">
+            <Text align="CENTER"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">
+              <Template>&#xE011; %s<Parameter expression="[STEP_COUNT]"/></Template>
+            </Font></Text>
+          </PartText>
+        </BooleanOption>
+      </BooleanConfiguration>
     </Group>
 
     <!-- Hours and minutes (12/24 h follows the system setting). -->

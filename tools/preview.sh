@@ -26,8 +26,8 @@ if [[ "${1:-}" == all ]]; then
   render res/drawable-nodpi/preview.png "theme=0"
   render docs/screenshots/white.png "theme=0"
   render docs/screenshots/green.png "theme=1"
-  render docs/screenshots/amber-ring.png "theme=2&ring=1"
-  render docs/screenshots/cyan-plain.png "theme=4&ghost=0&seconds=0"
+  render docs/screenshots/amber.png "theme=2"
+  render docs/screenshots/cyan-plain.png "theme=4&ghost=0&seconds=0&heart=0&weekday=0"
   render docs/screenshots/ambient.png "theme=0&ambient=1"
 else
   render "$1" "${2:-}"
