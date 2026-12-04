@@ -11,8 +11,8 @@
     and U+E011 (steps), so "icon + value" is centred as one unit whatever the digit count.
 
   Layout (450 x 450): time 128 px high at y 161..289, ink x 12..438. Weekday and seconds are
-  centred above the first (x 12..93) and last (x 357..438) digit. Heart rate (y 36) and
-  battery (y 80) are split at x 225: icon ends 8 px left of it, value starts 8 px right.
+  centred above the first (x 12..93) and last (x 357..438) digit. Heart rate (y 30) and
+  battery (y 76) are split at x 225: icon ends 8 px left of it, value starts 8 px right.
 
   Theme colors: [CONFIGURATION.theme.0] = lit, .1 = ghost segments, .2 = dim grey for the
   part of the step goal line that is not reached yet.
@@ -96,10 +96,10 @@
     <!-- Seconds above the last digit, monospaced so they never shift. -->
     <BooleanConfiguration id="seconds">
       <BooleanOption id="TRUE">
-        <DigitalClock x="357" y="117" width="81" height="36">
+        <DigitalClock x="353" y="115" width="89" height="40">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <TimeText format="ss" align="CENTER" x="0" y="0" width="81" height="36">
-            <Font family="seglab_bold" size="36" color="[CONFIGURATION.theme.0]"/>
+          <TimeText format="ss" align="CENTER" x="0" y="0" width="89" height="40">
+            <Font family="seglab_bold" size="40" color="[CONFIGURATION.theme.0]"/>
           </TimeText>
         </DigitalClock>
       </BooleanOption>
@@ -112,56 +112,44 @@
       <!-- Heart rate and battery, split at the centre line: icon left, value right. -->
       <BooleanConfiguration id="heart">
         <BooleanOption id="TRUE">
-          <Group x="0" y="36" width="450" height="30" name="heart">
-            <PartText x="0" y="0" width="217" height="30" name="heart_icon">
-              <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
+          <Group x="0" y="30" width="450" height="34" name="heart">
+            <PartText x="0" y="0" width="217" height="34" name="heart_icon">
+              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
             </PartText>
-            <PartText x="233" y="0" width="217" height="30" name="heart_rate">
-              <Text align="START"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
+            <PartText x="233" y="0" width="217" height="34" name="heart_rate">
+              <Text align="START"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
             </PartText>
           </Group>
         </BooleanOption>
       </BooleanConfiguration>
 
-      <!-- Battery: icon with 0..4 bars (one glyph per level) left of the centre, percentage right. -->
+      <!-- Battery: icon with 0..4 bars (one glyph per level: <13, <38, <63, <88, else) left of the centre, percentage right. -->
       <BooleanConfiguration id="battery">
         <BooleanOption id="TRUE">
-          <Group x="0" y="80" width="450" height="30" name="battery">
-            <Condition>
-              <Expressions>
-                <Expression name="bars4">[BATTERY_PERCENT] &gt;= 88</Expression>
-                <Expression name="bars3">[BATTERY_PERCENT] &gt;= 63</Expression>
-                <Expression name="bars2">[BATTERY_PERCENT] &gt;= 38</Expression>
-                <Expression name="bars1">[BATTERY_PERCENT] &gt;= 13</Expression>
-              </Expressions>
-              <Compare expression="bars4">
-                <PartText x="0" y="0" width="217" height="30" name="battery_icon_4">
-                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
-                </PartText>
-              </Compare>
-              <Compare expression="bars3">
-                <PartText x="0" y="0" width="217" height="30" name="battery_icon_3">
-                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
-                </PartText>
-              </Compare>
-              <Compare expression="bars2">
-                <PartText x="0" y="0" width="217" height="30" name="battery_icon_2">
-                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
-                </PartText>
-              </Compare>
-              <Compare expression="bars1">
-                <PartText x="0" y="0" width="217" height="30" name="battery_icon_1">
-                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
-                </PartText>
-              </Compare>
-              <Default>
-                <PartText x="0" y="0" width="217" height="30" name="battery_icon_0">
-                  <Text align="END"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
-                </PartText>
-              </Default>
-            </Condition>
-            <PartText x="233" y="0" width="217" height="30" name="battery_percent">
-              <Text align="START"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+          <Group x="0" y="76" width="450" height="34" name="battery">
+            <!-- Exactly one level glyph is opaque: alpha from clamp() steps, no Condition needed. -->
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_0">
+              <Transform target="alpha" value="255 * (1 - clamp([BATTERY_PERCENT] - 12, 0, 1))"/>
+              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
+            </PartText>
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_1">
+              <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 12, 0, 1) - clamp([BATTERY_PERCENT] - 37, 0, 1))"/>
+              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
+            </PartText>
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_2">
+              <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 37, 0, 1) - clamp([BATTERY_PERCENT] - 62, 0, 1))"/>
+              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
+            </PartText>
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_3">
+              <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 62, 0, 1) - clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
+              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
+            </PartText>
+            <PartText x="0" y="0" width="217" height="34" name="battery_icon_4">
+              <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
+              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
+            </PartText>
+            <PartText x="233" y="0" width="217" height="34" name="battery_percent">
+              <Text align="START"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
             </PartText>
           </Group>
         </BooleanOption>
@@ -170,8 +158,8 @@
       <!-- Two-letter weekday ("Fr." / "Fri" -> "FR") above the first digit. -->
       <BooleanConfiguration id="weekday">
         <BooleanOption id="TRUE">
-          <PartText x="12" y="117" width="81" height="36" name="weekday">
-            <Text align="CENTER"><Font family="seglab_prop" size="36" color="[CONFIGURATION.theme.0]">
+          <PartText x="8" y="115" width="89" height="40" name="weekday">
+            <Text align="CENTER"><Font family="seglab_prop" size="40" color="[CONFIGURATION.theme.0]">
               <Upper><Template>%s<Parameter expression="subText([DAY_OF_WEEK_S], 0, 2)"/></Template></Upper>
             </Font></Text>
           </PartText>
@@ -202,8 +190,8 @@
 
       <BooleanConfiguration id="steps">
         <BooleanOption id="TRUE">
-          <PartText x="0" y="376" width="450" height="30" name="steps">
-            <Text align="CENTER"><Font family="seglab_prop" size="30" color="[CONFIGURATION.theme.0]">
+          <PartText x="0" y="372" width="450" height="34" name="steps">
+            <Text align="CENTER"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">
               <Template>&#xE011; %s<Parameter expression="[STEP_COUNT]"/></Template>
             </Font></Text>
           </PartText>
@@ -232,45 +220,45 @@
     <!-- Date in the chosen format. Also shown in always-on unless masked below. -->
     <ListConfiguration id="dateformat">
       <ListOption id="dmy">
-        <Group x="0" y="309" width="450" height="46" name="date_dmy">
-          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy">
-            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="306" width="450" height="50" name="date_dmy">
+          <PartText x="0" y="0" width="450" height="50" name="date_text_dmy">
+            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
               <Template>%s/%s/%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
       </ListOption>
       <ListOption id="dmy_dot">
-        <Group x="0" y="309" width="450" height="46" name="date_dmy_dot">
-          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy_dot">
-            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="306" width="450" height="50" name="date_dmy_dot">
+          <PartText x="0" y="0" width="450" height="50" name="date_text_dmy_dot">
+            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
               <Template>%s.%s.%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
       </ListOption>
       <ListOption id="dmy_dash">
-        <Group x="0" y="309" width="450" height="46" name="date_dmy_dash">
-          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy_dash">
-            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="306" width="450" height="50" name="date_dmy_dash">
+          <PartText x="0" y="0" width="450" height="50" name="date_text_dmy_dash">
+            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
               <Template>%s-%s-%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
       </ListOption>
       <ListOption id="mdy">
-        <Group x="0" y="309" width="450" height="46" name="date_mdy">
-          <PartText x="0" y="0" width="450" height="46" name="date_text_mdy">
-            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="306" width="450" height="50" name="date_mdy">
+          <PartText x="0" y="0" width="450" height="50" name="date_text_mdy">
+            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
               <Template>%s/%s/%s<Parameter expression="[MONTH_Z]"/><Parameter expression="[DAY_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
       </ListOption>
       <ListOption id="ymd">
-        <Group x="0" y="309" width="450" height="46" name="date_ymd">
-          <PartText x="0" y="0" width="450" height="46" name="date_text_ymd">
-            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="306" width="450" height="50" name="date_ymd">
+          <PartText x="0" y="0" width="450" height="50" name="date_text_ymd">
+            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
               <Template>%s-%s-%s<Parameter expression="[YEAR_S]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[DAY_Z]"/></Template>
             </Font></Text>
           </PartText>
@@ -279,10 +267,10 @@
     </ListConfiguration>
     <BooleanConfiguration id="aoddate">
       <BooleanOption id="FALSE">
-        <Group x="0" y="305" width="450" height="54" name="aod_date_mask" alpha="0">
+        <Group x="0" y="303" width="450" height="58" name="aod_date_mask" alpha="0">
           <Variant mode="AMBIENT" target="alpha" value="255"/>
-          <PartDraw x="0" y="0" width="450" height="54" name="aod_date_mask_fill">
-            <Rectangle x="0" y="0" width="450" height="54"><Fill color="#FF000000"/></Rectangle>
+          <PartDraw x="0" y="0" width="450" height="58" name="aod_date_mask_fill">
+            <Rectangle x="0" y="0" width="450" height="58"><Fill color="#FF000000"/></Rectangle>
           </PartDraw>
         </Group>
       </BooleanOption>
