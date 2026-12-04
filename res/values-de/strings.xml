@@ -30,4 +30,6 @@
   <string name="cfg_slot1">Oben 1</string>
   <string name="cfg_slot2">Oben 2</string>
   <string name="opt_none">Nichts</string>
+  <string name="cfg_topcenter">Oben zentriert</string>
+  <string name="opt_notifications">Benachrichtigungen</string>
 </resources>

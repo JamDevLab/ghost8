@@ -25,7 +25,7 @@ const flag = (k, d) => (opt[k] ?? d) === '1';
 
 // Demo data: a fixed moment so screenshots are reproducible.
 const DATA = {
-  BATTERY_PERCENT: +(opt.bat ?? 64), STEP_COUNT: 5230, STEP_GOAL: 8000, HEART_RATE: 72,
+  BATTERY_PERCENT: +(opt.bat ?? 64), BATTERY_CHARGING_STATUS: opt.charging === '1', UNREAD_NOTIFICATION_COUNT: 3, STEP_COUNT: 5230, STEP_GOAL: 8000, HEART_RATE: 72,
   DAY_Z: '04', MONTH_Z: '12', YEAR_S: '26', DAY_OF_WEEK_S: 'Fr', IS_24_HOUR_MODE: 1,
   time: { hh: '10', h: '10', mm: '08', ss: '32' },
 };

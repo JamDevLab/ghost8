@@ -30,4 +30,6 @@
   <string name="cfg_slot1">Top slot 1</string>
   <string name="cfg_slot2">Top slot 2</string>
   <string name="opt_none">None</string>
+  <string name="cfg_topcenter">Center top rows</string>
+  <string name="opt_notifications">Notifications</string>
 </resources>

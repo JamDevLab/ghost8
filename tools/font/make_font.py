@@ -44,7 +44,7 @@ ALL_14 = "a b c d e f g1 g2 tv bv tl tr bl br"
 
 # Icons in the private use area, only in the proportional font.
 BATTERY = [chr(0xE000 + n) for n in range(5)]  # battery with 0..4 bars
-HEART, STEPS = "\uE010", "\uE011"
+HEART, STEPS, BOLT, BELL = "\uE010", "\uE011", "\uE012", "\uE013"
 
 HOLE = ["hole"]  # marker in front of a polygon: wind it the other way to cut a hole
 
@@ -131,6 +131,13 @@ def icons(t):
     # Steps: two shoe soles, each a tilted ellipse with a separate heel.
     shapes[STEPS] = [ellipse(250, 640, 150, 250, tilt=0.15), ellipse(250, 210, 120, 95),
                      ellipse(650, 520, 150, 250, tilt=-0.15), ellipse(650, 100, 120, 95)]
+    # Bolt (charging): a zigzag from top right to bottom left.
+    shapes[BOLT] = [[(560, 940), (180, 430), (420, 430), (300, 60), (680, 570), (440, 570), (700, 940)]]
+    # Bell (notifications): rim, dome, knob on top and a separate clapper.
+    dome = [(400 + 240 * math.cos(math.pi * i / 16), 700 + 200 * math.sin(math.pi * i / 16)) for i in range(17)]
+    shapes[BELL] = [[(0, 230), (800, 230), (800, 320), (700, 360), (640, 700)] + dome[1:-1] +
+                    [(160, 700), (100, 360), (0, 320)],
+                    rect(360, 880, 440, 950), ellipse(400, 130, 110, 70)]
     return shapes
 
 

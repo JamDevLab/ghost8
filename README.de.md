@@ -32,7 +32,7 @@ Ghost8 ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen L
 - **Puls und Akku (Balkensymbol)** oben, an der Mittellinie geteilt: Symbol links, Wert rechts. **Schritte** unten.
 - **Fünf Farbthemen**: Weiß, LCD-Grün, Bernstein, Rot, Cyan.
 - **Schrittziel** im Strich unter der Uhrzeit: Der erreichte Teil leuchtet, der Rest ist grau (optional).
-- **Zwei Plätze oben**, jeweils mit Puls, Akku oder nichts, also auch in getauschter Reihenfolge.
+- **Zwei Plätze oben**, jeweils mit Puls, Akku, ungelesenen Benachrichtigungen oder nichts. Wahlweise an der Mittellinie geteilt oder als Symbol plus Wert zentriert. Beim Laden erscheint ein Blitz.
 - **Ein- und ausblendbar**: Sekunden, Wochentag und Schritte. Die führende Null der Stunde lässt sich abschalten.
 - **Always-on-Modus**: die Uhrzeit an derselben Stelle, wahlweise mit Datum, in drei Helligkeitsstufen.
 - **Einstellungen auf Deutsch und Englisch.**
@@ -79,7 +79,7 @@ python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 | Pfad | Inhalt |
 |---|---|
 | `res/raw/watchface.xml` | Das ganze Zifferblatt (Layout, Daten, Einstellungen) |
-| `res/font/` | Schriften Ghost8 LCD (inkl. Akku-, Herz- und Schritt-Symbol), erzeugt von `tools/font/make_font.py` |
+| `res/font/` | Schriften Ghost8 LCD (inkl. Akku-, Herz-, Schritt-, Blitz- und Glocken-Symbol), erzeugt von `tools/font/make_font.py` |
 | `tools/preview.html` | Kleiner Renderer für den hier genutzten Teil des WFF, für Vorschauen ohne Emulator |
 
 ### Bekannte Einschränkungen
