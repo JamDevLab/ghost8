@@ -45,7 +45,6 @@ ALL_14 = "a b c d e f g1 g2 tv bv tl tr bl br"
 # Icons in the private use area, only in the proportional font.
 BATTERY = [chr(0xE000 + n) for n in range(5)]  # battery with 0..4 bars
 HEART, STEPS = "\uE010", "\uE011"
-HEART_PIXEL, HEART_ROUND = "\uE012", "\uE013"  # alternative hearts, kept for comparison
 
 HOLE = ["hole"]  # marker in front of a polygon: wind it the other way to cut a hole
 
@@ -124,22 +123,16 @@ def icons(t):
     for n in range(5):
         bars = [rect(pad + i * step, y0 + pad, pad + i * step + step - 2 * GAP, y1 - pad) for i in range(n)]
         shapes[BATTERY[n]] = [body, inner, nub] + bars
-    # Heart, faceted with 45 degree cuts like the segment corners.
-    shapes[HEART] = [[(500, 60), (80, 480), (80, 760), (240, 920), (380, 920), (500, 800),
-                      (620, 920), (760, 920), (920, 760), (920, 480)]]
-    # Heart as a 7 x 6 dot matrix.
-    rows = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."]
-    cell = 1000 / 7
-    shapes[HEART_PIXEL] = [rect(c * cell + GAP, 960 - (r + 1) * cell + GAP, (c + 1) * cell - GAP, 960 - r * cell - GAP)
-                           for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "X"]
-    # Heart: classic smooth parametric curve.
+    # Heart: the classic parametric curve with softer lobes and a shallow notch.
     pts = []
-    for i in range(60):
-        a = 2 * math.pi * i / 60
+    for i in range(80):
+        a = 2 * math.pi * i / 80
         x = 16 * math.sin(a) ** 3
-        y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
-        pts.append((450 + x * 28, 520 + y * 28))
-    shapes[HEART_ROUND] = [pts]
+        y = 13 * math.cos(a) - 4 * math.cos(2 * a) - 1.5 * math.cos(3 * a) - 0.5 * math.cos(4 * a)
+        pts.append((x, y))
+    xs, ys = [x for x, _ in pts], [y for _, y in pts]
+    k = 880 / (max(ys) - min(ys))  # 880 units high, from y 60
+    shapes[HEART] = [[((x - min(xs)) * k, 60 + (y - min(ys)) * k) for x, y in pts]]
     # Steps: two shoe soles, each a tilted ellipse with a separate heel.
     shapes[STEPS] = [ellipse(250, 640, 150, 250, tilt=0.15), ellipse(250, 210, 120, 95),
                      ellipse(650, 520, 150, 250, tilt=-0.15), ellipse(650, 100, 120, 95)]

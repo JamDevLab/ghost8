@@ -10,8 +10,8 @@
     and U+E011 (steps), so "icon + value" is centred as one unit whatever the digit count.
 
   Layout (450 x 450): time 128 px high at y 161..289, ink x 12..438. Weekday and seconds are
-  centred above the first (x 12..93) and last (x 357..438) digit. Battery and heart rate
-  follow the edge (baseline radius 188) at the upper left and upper right.
+  centred above the first (x 12..93) and last (x 357..438) digit. Heart rate (y 51) and
+  battery (y 85) are split at x 225: icon ends 8 px left of it, value starts 8 px right.
 
   Theme colors: [CONFIGURATION.theme.0] = lit segments, [CONFIGURATION.theme.1] = ghost segments.
 -->
@@ -76,7 +76,15 @@
     <Group x="0" y="0" width="450" height="450" name="active">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
 
-      <!-- Battery on the upper left edge: icon with 0..4 bars (one glyph per level) and the percentage. -->
+      <!-- Heart rate and battery, split at the centre line: icon left, value right. -->
+      <PartText x="0" y="51" width="217" height="26" name="heart_icon">
+        <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
+      </PartText>
+      <PartText x="233" y="51" width="217" height="26" name="heart_rate">
+        <Text align="START"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
+      </PartText>
+
+      <!-- Battery: icon with 0..4 bars (one glyph per level) left of the centre, percentage right. -->
       <Condition>
         <Expressions>
           <Expression name="bars4">[BATTERY_PERCENT] &gt;= 88</Expression>
@@ -85,59 +93,33 @@
           <Expression name="bars1">[BATTERY_PERCENT] &gt;= 13</Expression>
         </Expressions>
         <Compare expression="bars4">
-          <PartText x="0" y="0" width="450" height="450" name="battery_4">
-            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
-              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-                <Template>&#xE004; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-              </Font>
-            </TextCircular>
+          <PartText x="0" y="85" width="217" height="26" name="battery_icon_4">
+            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
           </PartText>
         </Compare>
         <Compare expression="bars3">
-          <PartText x="0" y="0" width="450" height="450" name="battery_3">
-            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
-              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-                <Template>&#xE003; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-              </Font>
-            </TextCircular>
+          <PartText x="0" y="85" width="217" height="26" name="battery_icon_3">
+            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
           </PartText>
         </Compare>
         <Compare expression="bars2">
-          <PartText x="0" y="0" width="450" height="450" name="battery_2">
-            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
-              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-                <Template>&#xE002; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-              </Font>
-            </TextCircular>
+          <PartText x="0" y="85" width="217" height="26" name="battery_icon_2">
+            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
           </PartText>
         </Compare>
         <Compare expression="bars1">
-          <PartText x="0" y="0" width="450" height="450" name="battery_1">
-            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
-              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-                <Template>&#xE001; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-              </Font>
-            </TextCircular>
+          <PartText x="0" y="85" width="217" height="26" name="battery_icon_1">
+            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
           </PartText>
         </Compare>
         <Default>
-          <PartText x="0" y="0" width="450" height="450" name="battery_0">
-            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
-              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-                <Template>&#xE000; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-              </Font>
-            </TextCircular>
+          <PartText x="0" y="85" width="217" height="26" name="battery_icon_0">
+            <Text align="END"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
           </PartText>
         </Default>
       </Condition>
-
-      <!-- Heart rate on the upper right edge. -->
-      <PartText x="0" y="0" width="450" height="450" name="heart_rate">
-        <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="10" endAngle="50" direction="CLOCKWISE" align="CENTER">
-          <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-            <Template>&#xE010; %s<Parameter expression="[HEART_RATE]"/></Template>
-          </Font>
-        </TextCircular>
+      <PartText x="233" y="85" width="217" height="26" name="battery_percent">
+        <Text align="START"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
       </PartText>
 
       <!-- Two-letter weekday ("Fr." / "Fri" -> "FR") above the first digit. -->
