@@ -3,13 +3,17 @@
   SegLab watch face (Watch Face Format v1).
   SPDX-License-Identifier: AGPL-3.0-or-later
 
-  Layout notes:
-  - The SegLab LCD font (tools/font/make_font.py) is monospaced: digits, letters and space are
-    0.82 em wide, ":" 0.26 em, "/" 0.42 em, and glyphs fill exactly 1 em (no descent).
-    Ghost text ("8" = all 7 segments, "~" = all 14 segments) therefore lines up with the real
-    text when both use the same box, alignment and character count.
-  - Text boxes are exactly one font size high, so the glyphs fill the box.
-  - Theme colors: [CONFIGURATION.theme.0] = lit segments, [CONFIGURATION.theme.1] = ghost segments.
+  Fonts (tools/font/make_font.py), 1000 units per em, glyphs fill exactly 1 em:
+  - seglab_bold / seglab_light: monospaced. Digit advance 0.8 em with the ink at 0.085..0.715,
+    ":" 0.3 em. The ghost "88:88" therefore lines up with the real time in the same box.
+  - seglab_prop: proportional, plus icons U+E000..E004 (battery 0..4 bars), U+E010 (heart)
+    and U+E011 (steps), so "icon + value" is centred as one unit whatever the digit count.
+
+  Layout (450 x 450): time 128 px high at y 161..289, ink x 12..438. Weekday and seconds are
+  centred above the first (x 12..93) and last (x 357..438) digit. Battery (y 51..77) and
+  steps (y 373..399) mirror each other at the top and bottom.
+
+  Theme colors: [CONFIGURATION.theme.0] = lit segments, [CONFIGURATION.theme.1] = ghost segments.
 -->
 <WatchFace width="450" height="450" clipShape="CIRCLE">
   <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
@@ -36,61 +40,35 @@
       <BooleanOption id="TRUE">
         <PartDraw x="0" y="0" width="450" height="450" name="step_ring">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <Arc centerX="225" centerY="225" width="430" height="430" startAngle="0" endAngle="360">
-            <Stroke color="[CONFIGURATION.theme.1]" thickness="8"/>
+          <Arc centerX="225" centerY="225" width="436" height="436" startAngle="0" endAngle="360">
+            <Stroke color="[CONFIGURATION.theme.1]" thickness="6"/>
           </Arc>
-          <Arc centerX="225" centerY="225" width="430" height="430" startAngle="0" endAngle="0">
+          <Arc centerX="225" centerY="225" width="436" height="436" startAngle="0" endAngle="0">
             <Transform target="endAngle" value="clamp([STEP_PERCENT], 0, 100) * 3.6"/>
-            <Stroke color="[CONFIGURATION.theme.0]" thickness="8" cap="ROUND"/>
+            <Stroke color="[CONFIGURATION.theme.0]" thickness="6" cap="ROUND"/>
           </Arc>
         </PartDraw>
       </BooleanOption>
     </BooleanConfiguration>
 
-    <!-- Ghost segments: all segments dimly lit behind every value, like a real LCD. -->
+    <!-- Ghost segments behind hours and minutes, like a real LCD. -->
     <BooleanConfiguration id="ghost">
       <BooleanOption id="TRUE">
-        <Group x="0" y="0" width="450" height="450" name="ghosts">
+        <PartText x="0" y="161" width="450" height="128" name="ghost_time">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <PartText x="186" y="82" width="79" height="24" name="ghost_battery">
-            <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.1]">888%</Font></Text>
-          </PartText>
-          <PartText x="27" y="122" width="60" height="30" name="ghost_weekday">
-            <Text align="START"><Font family="seglab_bold" size="30" color="[CONFIGURATION.theme.1]">~~</Font></Text>
-          </PartText>
-          <PartText x="0" y="162" width="450" height="112" name="ghost_time">
-            <Text align="CENTER"><Font family="seglab_bold" size="112" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
-          </PartText>
-          <PartText x="0" y="318" width="450" height="40" name="ghost_date">
-            <Text align="CENTER"><Font family="seglab_bold" size="40" color="[CONFIGURATION.theme.1]">88/88/88</Font></Text>
-          </PartText>
-          <PartText x="137" y="380" width="98" height="24" name="ghost_steps">
-            <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.1]">88888</Font></Text>
-          </PartText>
-          <PartText x="285" y="380" width="59" height="24" name="ghost_heart_rate">
-            <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.1]">888</Font></Text>
-          </PartText>
-        </Group>
+          <Text align="CENTER"><Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+        </PartText>
       </BooleanOption>
     </BooleanConfiguration>
 
     <BooleanConfiguration id="seconds">
       <BooleanOption id="TRUE">
-        <Group x="0" y="0" width="450" height="450" name="seconds">
+        <DigitalClock x="357" y="119" width="81" height="34">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <BooleanConfiguration id="ghost">
-            <BooleanOption id="TRUE">
-              <PartText x="363" y="120" width="60" height="34" name="ghost_seconds">
-                <Text align="END"><Font family="seglab_bold" size="34" color="[CONFIGURATION.theme.1]">88</Font></Text>
-              </PartText>
-            </BooleanOption>
-          </BooleanConfiguration>
-          <DigitalClock x="363" y="120" width="60" height="34">
-            <TimeText format="ss" align="END" x="0" y="0" width="60" height="34">
-              <Font family="seglab_bold" size="34" color="[CONFIGURATION.theme.0]"/>
-            </TimeText>
-          </DigitalClock>
-        </Group>
+          <TimeText format="ss" align="CENTER" x="0" y="0" width="81" height="34">
+            <Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]"/>
+          </TimeText>
+        </DigitalClock>
       </BooleanOption>
     </BooleanConfiguration>
 
@@ -98,78 +76,96 @@
     <Group x="0" y="0" width="450" height="450" name="active">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
 
-      <!-- Battery: outline, nub and a fill bar that grows with the charge level. -->
-      <PartDraw x="199" y="50" width="52" height="24" name="battery_icon">
-        <RoundRectangle x="1.5" y="1.5" width="44" height="21" cornerRadiusX="4" cornerRadiusY="4">
-          <Stroke color="[CONFIGURATION.theme.0]" thickness="3"/>
-        </RoundRectangle>
-        <RoundRectangle x="46" y="7" width="5" height="10" cornerRadiusX="1.5" cornerRadiusY="1.5">
-          <Fill color="[CONFIGURATION.theme.0]"/>
-        </RoundRectangle>
-        <Rectangle x="5" y="5" width="37" height="14">
-          <Fill color="[CONFIGURATION.theme.1]"/>
-        </Rectangle>
-        <Rectangle x="5" y="5" width="37" height="14">
-          <Transform target="width" value="clamp([BATTERY_PERCENT], 0, 100) * 0.37"/>
-          <Fill color="[CONFIGURATION.theme.0]"/>
-        </Rectangle>
-      </PartDraw>
-      <PartText x="186" y="82" width="79" height="24" name="battery_percent">
-        <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.0]">
-          <Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+      <!-- Battery: icon with 0..4 bars (one glyph per level) and the percentage. -->
+      <Condition>
+        <Expressions>
+          <Expression name="bars4">[BATTERY_PERCENT] &gt;= 88</Expression>
+          <Expression name="bars3">[BATTERY_PERCENT] &gt;= 63</Expression>
+          <Expression name="bars2">[BATTERY_PERCENT] &gt;= 38</Expression>
+          <Expression name="bars1">[BATTERY_PERCENT] &gt;= 13</Expression>
+        </Expressions>
+        <Compare expression="bars4">
+          <PartText x="0" y="51" width="450" height="26" name="battery_4">
+            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+              <Template>&#xE004; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Compare>
+        <Compare expression="bars3">
+          <PartText x="0" y="51" width="450" height="26" name="battery_3">
+            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+              <Template>&#xE003; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Compare>
+        <Compare expression="bars2">
+          <PartText x="0" y="51" width="450" height="26" name="battery_2">
+            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+              <Template>&#xE002; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Compare>
+        <Compare expression="bars1">
+          <PartText x="0" y="51" width="450" height="26" name="battery_1">
+            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+              <Template>&#xE001; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Compare>
+        <Default>
+          <PartText x="0" y="51" width="450" height="26" name="battery_0">
+            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+              <Template>&#xE000; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Default>
+      </Condition>
+
+      <PartText x="0" y="85" width="450" height="26" name="heart_rate">
+        <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+          <Template>&#xE010; %s<Parameter expression="[HEART_RATE]"/></Template>
         </Font></Text>
       </PartText>
 
-      <!-- Two-letter weekday: "Fr." / "Fri" -> "FR". -->
-      <PartText x="27" y="122" width="60" height="30" name="weekday">
-        <Text align="START"><Font family="seglab_bold" size="30" color="[CONFIGURATION.theme.0]">
+      <!-- Two-letter weekday ("Fr." / "Fri" -> "FR") above the first digit. -->
+      <PartText x="12" y="119" width="81" height="34" name="weekday">
+        <Text align="CENTER"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">
           <Upper><Template>%s<Parameter expression="subText([DAY_OF_WEEK_S], 0, 2)"/></Template></Upper>
         </Font></Text>
       </PartText>
 
-      <PartDraw x="75" y="296" width="300" height="3" name="divider">
+      <PartDraw x="75" y="301" width="300" height="3" name="divider">
         <Rectangle x="0" y="0" width="300" height="3">
           <Fill color="[CONFIGURATION.theme.0]"/>
         </Rectangle>
       </PartDraw>
 
-      <PartText x="0" y="318" width="450" height="40" name="date">
-        <Text align="CENTER"><Font family="seglab_bold" size="40" color="[CONFIGURATION.theme.0]">
+      <PartText x="0" y="313" width="450" height="42" name="date">
+        <Text align="CENTER"><Font family="seglab_prop" size="42" color="[CONFIGURATION.theme.0]">
           <Template>%s/%s/%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
         </Font></Text>
       </PartText>
 
-      <PartImage x="105" y="379" width="26" height="26" name="steps_icon" tintColor="[CONFIGURATION.theme.0]">
-        <Image resource="ic_steps"/>
-      </PartImage>
-      <PartText x="137" y="380" width="98" height="24" name="steps">
-        <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.0]">
-          <Template>%s<Parameter expression="[STEP_COUNT]"/></Template>
-        </Font></Text>
-      </PartText>
-      <PartImage x="253" y="379" width="26" height="26" name="heart_icon" tintColor="[CONFIGURATION.theme.0]">
-        <Image resource="ic_heart"/>
-      </PartImage>
-      <PartText x="285" y="380" width="59" height="24" name="heart_rate">
-        <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.0]">
-          <Template>%s<Parameter expression="[HEART_RATE]"/></Template>
+      <PartText x="0" y="373" width="450" height="26" name="steps">
+        <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+          <Template>&#xE011; %s<Parameter expression="[STEP_COUNT]"/></Template>
         </Font></Text>
       </PartText>
     </Group>
 
     <!-- Hours and minutes (12/24 h follows the system setting). -->
-    <DigitalClock x="0" y="162" width="450" height="112">
+    <DigitalClock x="0" y="161" width="450" height="128">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
-      <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="112">
-        <Font family="seglab_bold" size="112" color="[CONFIGURATION.theme.0]"/>
+      <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="128">
+        <Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.0]"/>
       </TimeText>
     </DigitalClock>
 
     <!-- Always-on display: thin segments only, dimmed, no ghosts, to save power and avoid burn-in. -->
-    <DigitalClock x="0" y="162" width="450" height="112" alpha="0">
+    <DigitalClock x="0" y="161" width="450" height="128" alpha="0">
       <Variant mode="AMBIENT" target="alpha" value="255"/>
-      <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="112" alpha="170">
-        <Font family="seglab_light" size="112" color="[CONFIGURATION.theme.0]"/>
+      <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="128" alpha="170">
+        <Font family="seglab_light" size="128" color="[CONFIGURATION.theme.0]"/>
       </TimeText>
     </DigitalClock>
   </Scene>

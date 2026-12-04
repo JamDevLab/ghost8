@@ -132,6 +132,14 @@ function render(el, parent) {
       const want = configs[el.getAttribute('id')] ? 'TRUE' : 'FALSE';
       [...el.children].filter(o => o.getAttribute('id') === want).forEach(o => render(o, parent)); break;
     }
+    case 'Condition': { // first Compare whose named expression is true, else Default
+      const ex = Object.fromEntries([...el.querySelector('Expressions').children]
+        .map(e => [e.getAttribute('name'), e.textContent]));
+      const pick = [...el.children].find(c => c.tagName === 'Compare' && expr(ex[c.getAttribute('expression')]))
+        ?? [...el.children].find(c => c.tagName === 'Default');
+      if (pick) [...pick.children].forEach(c => render(c, parent));
+      break;
+    }
     case 'Group': case 'DigitalClock': {
       const d = box(el, parent); [...el.children].forEach(c => render(c, d)); break;
     }

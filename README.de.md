@@ -26,10 +26,10 @@ SegLab ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen L
 ## Funktionen
 
 - **Siebensegment-Uhrzeit**: Stunden und Minuten, 12 oder 24 Stunden nach Uhreinstellung, dazu Sekunden.
-- **Geistersegmente**: Unbeleuchtete Segmente scheinen schwach durch wie bei einem echten LCD (abschaltbar).
+- **Geistersegmente**: Die unbeleuchteten Segmente der Uhrzeit scheinen schwach durch wie bei einem echten LCD (abschaltbar).
 - **Datum als TT/MM/JJ** und Wochentag mit zwei Buchstaben im 14-Segment-Stil.
-- **Eigene Segmentschrift**: aus Code erzeugt, mit echtem `/` und `%` und Geisterzeichen, die zu jedem Zeichen passen.
-- **Akku, Schritte und Puls** auf einen Blick.
+- **Eigene Segmentschrift**: aus Code erzeugt, im Stil klassischer LCD-Uhren, mit echtem `/` und `%`. Alles außer der Uhrzeit nutzt einen proportionalen Schnitt, damit Werte und Symbole mittig bleiben.
+- **Akku (Balkensymbol), Puls und Schritte** auf einen Blick, symmetrisch angeordnet.
 - **Fünf Farbthemen**: Weiß, LCD-Grün, Bernstein, Rot, Cyan.
 - **Schrittziel-Ring** am Rand (optional).
 - **Sparsamer Always-on-Modus**: nur dünne, gedimmte Ziffern.
@@ -65,7 +65,6 @@ Voraussetzungen: Java 17+, Android SDK (build-tools und eine Plattform), Google 
 ./build.sh validate      # Tests: WFF-Schema-Validator
 ./build.sh               # build/seglab-<version>.apk, prüft auch den Speicherbedarf (Google-Tool)
 tools/preview.sh all     # Vorschau und docs/screenshots neu aus der XML erzeugen
-tools/icons.sh           # icons/*.svg neu rastern (braucht rsvg-convert)
 python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 .venv/bin/python -m unittest discover -s tools/font   # Tests der Schrift
 .venv/bin/python tools/font/make_font.py              # res/font/seglab_*.ttf neu erzeugen
@@ -78,8 +77,7 @@ python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 | Pfad | Inhalt |
 |---|---|
 | `res/raw/watchface.xml` | Das ganze Zifferblatt (Layout, Daten, Einstellungen) |
-| `res/font/` | Schrift SegLab LCD, erzeugt von `tools/font/make_font.py` |
-| `icons/` | SVG-Quellen der Schritt- und Herz-Symbole |
+| `res/font/` | Schriften SegLab LCD (inkl. Akku-, Herz- und Schritt-Symbol), erzeugt von `tools/font/make_font.py` |
 | `tools/preview.html` | Kleiner Renderer für den hier genutzten Teil des WFF, für Vorschauen ohne Emulator |
 
 ### Bekannte Einschränkungen
