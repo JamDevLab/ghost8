@@ -4,14 +4,14 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 
   Fonts (tools/font/make_font.py), 1000 units per em, glyphs fill exactly 1 em:
-  - seglab_bold / seglab_light: monospaced. Digit advance 0.8 em with the ink at 0.085..0.715,
+  - seglab_bold: monospaced. Digit advance 0.8 em with the ink at 0.085..0.715,
     ":" 0.3 em. The ghost "88:88" therefore lines up with the real time in the same box.
   - seglab_prop: proportional, plus icons U+E000..E004 (battery 0..4 bars), U+E010 (heart)
     and U+E011 (steps), so "icon + value" is centred as one unit whatever the digit count.
 
   Layout (450 x 450): time 128 px high at y 161..289, ink x 12..438. Weekday and seconds are
-  centred above the first (x 12..93) and last (x 357..438) digit. Battery (y 51..77) and
-  steps (y 373..399) mirror each other at the top and bottom.
+  centred above the first (x 12..93) and last (x 357..438) digit. Battery and heart rate
+  follow the edge (baseline radius 188) at the upper left and upper right.
 
   Theme colors: [CONFIGURATION.theme.0] = lit segments, [CONFIGURATION.theme.1] = ghost segments.
 -->
@@ -76,7 +76,7 @@
     <Group x="0" y="0" width="450" height="450" name="active">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
 
-      <!-- Battery: icon with 0..4 bars (one glyph per level) and the percentage. -->
+      <!-- Battery on the upper left edge: icon with 0..4 bars (one glyph per level) and the percentage. -->
       <Condition>
         <Expressions>
           <Expression name="bars4">[BATTERY_PERCENT] &gt;= 88</Expression>
@@ -85,46 +85,59 @@
           <Expression name="bars1">[BATTERY_PERCENT] &gt;= 13</Expression>
         </Expressions>
         <Compare expression="bars4">
-          <PartText x="0" y="51" width="450" height="26" name="battery_4">
-            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-              <Template>&#xE004; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-            </Font></Text>
+          <PartText x="0" y="0" width="450" height="450" name="battery_4">
+            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
+              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+                <Template>&#xE004; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+              </Font>
+            </TextCircular>
           </PartText>
         </Compare>
         <Compare expression="bars3">
-          <PartText x="0" y="51" width="450" height="26" name="battery_3">
-            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-              <Template>&#xE003; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-            </Font></Text>
+          <PartText x="0" y="0" width="450" height="450" name="battery_3">
+            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
+              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+                <Template>&#xE003; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+              </Font>
+            </TextCircular>
           </PartText>
         </Compare>
         <Compare expression="bars2">
-          <PartText x="0" y="51" width="450" height="26" name="battery_2">
-            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-              <Template>&#xE002; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-            </Font></Text>
+          <PartText x="0" y="0" width="450" height="450" name="battery_2">
+            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
+              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+                <Template>&#xE002; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+              </Font>
+            </TextCircular>
           </PartText>
         </Compare>
         <Compare expression="bars1">
-          <PartText x="0" y="51" width="450" height="26" name="battery_1">
-            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-              <Template>&#xE001; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-            </Font></Text>
+          <PartText x="0" y="0" width="450" height="450" name="battery_1">
+            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
+              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+                <Template>&#xE001; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+              </Font>
+            </TextCircular>
           </PartText>
         </Compare>
         <Default>
-          <PartText x="0" y="51" width="450" height="26" name="battery_0">
-            <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-              <Template>&#xE000; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
-            </Font></Text>
+          <PartText x="0" y="0" width="450" height="450" name="battery_0">
+            <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="310" endAngle="350" direction="CLOCKWISE" align="CENTER">
+              <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+                <Template>&#xE000; %s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
+              </Font>
+            </TextCircular>
           </PartText>
         </Default>
       </Condition>
 
-      <PartText x="0" y="85" width="450" height="26" name="heart_rate">
-        <Text align="CENTER"><Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
-          <Template>&#xE010; %s<Parameter expression="[HEART_RATE]"/></Template>
-        </Font></Text>
+      <!-- Heart rate on the upper right edge. -->
+      <PartText x="0" y="0" width="450" height="450" name="heart_rate">
+        <TextCircular centerX="225" centerY="225" width="376" height="376" startAngle="10" endAngle="50" direction="CLOCKWISE" align="CENTER">
+          <Font family="seglab_prop" size="26" color="[CONFIGURATION.theme.0]">
+            <Template>&#xE010; %s<Parameter expression="[HEART_RATE]"/></Template>
+          </Font>
+        </TextCircular>
       </PartText>
 
       <!-- Two-letter weekday ("Fr." / "Fri" -> "FR") above the first digit. -->
@@ -161,11 +174,11 @@
       </TimeText>
     </DigitalClock>
 
-    <!-- Always-on display: thin segments only, dimmed, no ghosts, to save power and avoid burn-in. -->
+    <!-- Always-on display: same digits in the same place, dimmed and without ghosts against burn-in. -->
     <DigitalClock x="0" y="161" width="450" height="128" alpha="0">
       <Variant mode="AMBIENT" target="alpha" value="255"/>
       <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="128" alpha="170">
-        <Font family="seglab_light" size="128" color="[CONFIGURATION.theme.0]"/>
+        <Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.0]"/>
       </TimeText>
     </DigitalClock>
   </Scene>

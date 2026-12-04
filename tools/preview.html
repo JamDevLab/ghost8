@@ -88,6 +88,23 @@ function fontText(font) {
 }
 
 const svgNS = 'http://www.w3.org/2000/svg';
+
+// Text along a circle: baseline on the arc, glyphs standing outwards (assumed WFF behaviour).
+let pathId = 0;
+function circular(el, d, content) {
+  const n = k => +el.getAttribute(k), f = el.querySelector('Font');
+  const cx = n('centerX'), cy = n('centerY'), r = n('width') / 2;
+  let a0 = n('startAngle'), a1 = n('endAngle');
+  if (a1 < a0) a1 += 360;
+  const pt = a => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  const [x0, y0] = pt(a0), [x1, y1] = pt(a1), id = 'arc' + pathId++;
+  const anchor = { START: ['start', '0%'], CENTER: ['middle', '50%'], END: ['end', '100%'] }[el.getAttribute('align') ?? 'CENTER'];
+  d.innerHTML = `<svg width="${d.style.width}" height="${d.style.height}" style="overflow:visible">
+    <path id="${id}" fill="none" d="M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}"/>
+    <text font-family="${f.getAttribute('family')}" font-size="${f.getAttribute('size')}" fill="${color(f.getAttribute('color'))}"
+      text-anchor="${anchor[0]}"><textPath href="#${id}" startOffset="${anchor[1]}"></textPath></text></svg>`;
+  d.querySelector('textPath').textContent = content;
+}
 function shape(el, svg) {
   const stroke = el.querySelector('Stroke'), fill = el.querySelector('Fill');
   const n = k => attr(el, k, 0);
@@ -143,7 +160,12 @@ function render(el, parent) {
     case 'Group': case 'DigitalClock': {
       const d = box(el, parent); [...el.children].forEach(c => render(c, d)); break;
     }
-    case 'PartText': text(el, box(el, parent), fontText(el.querySelector('Font'))); break;
+    case 'PartText': {
+      const d = box(el, parent), circ = el.querySelector('TextCircular');
+      if (circ) circular(circ, d, fontText(el.querySelector('Font')));
+      else text(el, d, fontText(el.querySelector('Font')));
+      break;
+    }
     case 'TimeText': {
       const t = DATA.time;
       text(el, box(el, parent), el.getAttribute('format').replace(/hh|mm|ss/g, k => t[k])); break;

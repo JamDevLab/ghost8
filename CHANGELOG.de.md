@@ -10,6 +10,6 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 
 - Siebensegment-Zifferblatt im Watch Face Format v1: Uhrzeit mit Geistersegmenten, Sekunden, Wochentag, Datum TT/MM/JJ, Akku, Schritte und Puls.
 - Fünf Farbthemen, Schalter für Geistersegmente, Sekunden und Schrittziel-Ring.
-- Gedimmter Always-on-Modus mit dünnen Ziffern.
+- Gedimmter Always-on-Modus mit denselben Ziffern an derselben Stelle.
 - Einstellungen auf Englisch und Deutsch.
 - Eigene Segmentschrift SegLab LCD, per Skript erzeugt, mit `/`, `%`, 14-Segment-Buchstaben, proportionalem Schnitt sowie Akku-, Herz- und Schritt-Symbol.

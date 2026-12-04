@@ -2,7 +2,6 @@
 """Generate the SegLab LCD segment fonts.
 
 - seglab_bold.ttf   monospaced, for the big time and its ghost digits
-- seglab_light.ttf  monospaced, thin segments for always-on
 - seglab_prop.ttf   proportional, with icons, for everything else (centred as one unit)
 
 Every glyph is a set of segments on one shared grid, so a ghost glyph ("8" for digits,
@@ -45,7 +44,8 @@ ALL_14 = "a b c d e f g1 g2 tv bv tl tr bl br"
 
 # Icons in the private use area, only in the proportional font.
 BATTERY = [chr(0xE000 + n) for n in range(5)]  # battery with 0..4 bars
-HEART, STEPS = "", ""
+HEART, STEPS = "\uE010", "\uE011"
+HEART_PIXEL, HEART_ROUND = "\uE012", "\uE013"  # alternative hearts, kept for comparison
 
 HOLE = ["hole"]  # marker in front of a polygon: wind it the other way to cut a hole
 
@@ -124,14 +124,22 @@ def icons(t):
     for n in range(5):
         bars = [rect(pad + i * step, y0 + pad, pad + i * step + step - 2 * GAP, y1 - pad) for i in range(n)]
         shapes[BATTERY[n]] = [body, inner, nub] + bars
-    # Heart: classic parametric curve, scaled into roughly 0..900 x 80..900.
+    # Heart, faceted with 45 degree cuts like the segment corners.
+    shapes[HEART] = [[(500, 60), (80, 480), (80, 760), (240, 920), (380, 920), (500, 800),
+                      (620, 920), (760, 920), (920, 760), (920, 480)]]
+    # Heart as a 7 x 6 dot matrix.
+    rows = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."]
+    cell = 1000 / 7
+    shapes[HEART_PIXEL] = [rect(c * cell + GAP, 960 - (r + 1) * cell + GAP, (c + 1) * cell - GAP, 960 - r * cell - GAP)
+                           for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "X"]
+    # Heart: classic smooth parametric curve.
     pts = []
     for i in range(60):
         a = 2 * math.pi * i / 60
         x = 16 * math.sin(a) ** 3
         y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
         pts.append((450 + x * 28, 520 + y * 28))
-    shapes[HEART] = [pts]
+    shapes[HEART_ROUND] = [pts]
     # Steps: two shoe soles, each a tilted ellipse with a separate heel.
     shapes[STEPS] = [ellipse(250, 640, 150, 250, tilt=0.15), ellipse(250, 210, 120, 95),
                      ellipse(650, 520, 150, 250, tilt=-0.15), ellipse(650, 100, 120, 95)]
@@ -224,14 +232,13 @@ def build(style, shapes, path):
     fb.save(path)
 
 
-BOLD, LIGHT = 145, 60  # segment thickness
+BOLD = 145  # segment thickness
 
 
 def fonts():
     """File name -> (style, glyph shapes)."""
     return {
         "seglab_bold.ttf": ("Bold", glyph_shapes(BOLD)),
-        "seglab_light.ttf": ("Light", glyph_shapes(LIGHT)),
         "seglab_prop.ttf": ("Proportional", proportional(glyph_shapes(BOLD, with_icons=True))),
     }
 
