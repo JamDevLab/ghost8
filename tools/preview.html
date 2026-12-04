@@ -6,7 +6,7 @@
   shortcut: only the elements SegLab uses are supported; text metrics are the browser's, so
   pixel positions can differ slightly from the watch. Check on a real device before a release.
 
-  Options go in the URL hash, e.g. preview.html#theme=1&ghost=1&seconds=1&ring=0&ambient=0
+  Options go in the URL hash, e.g. preview.html#theme=1&ghostlevel=high&seconds=1&ambient=0
   theme = index of the ColorOption; the rest are 0/1. xml = path of another watch face XML
   relative to this file (for design variants).
 -->
@@ -27,7 +27,7 @@ const flag = (k, d) => (opt[k] ?? d) === '1';
 const DATA = {
   BATTERY_PERCENT: 64, STEP_COUNT: 5230, STEP_GOAL: 8000, HEART_RATE: 72,
   DAY_Z: '04', MONTH_Z: '12', YEAR_S: '26', DAY_OF_WEEK_S: 'Fr', IS_24_HOUR_MODE: 1,
-  time: { hh: '10', mm: '08', ss: '32' },
+  time: { hh: '10', h: '10', mm: '08', ss: '32' },
 };
 DATA.STEP_PERCENT = Math.round(100 * DATA.STEP_COUNT / DATA.STEP_GOAL);
 
@@ -42,6 +42,9 @@ const themeOpt = [...xml.querySelectorAll('ColorConfiguration > ColorOption')][+
 const theme = themeOpt.getAttribute('colors').split(/\s+/).map(argb);
 const configs = Object.fromEntries([...xml.querySelectorAll('UserConfigurations > BooleanConfiguration')]
   .map(c => [c.getAttribute('id'), flag(c.getAttribute('id'), c.getAttribute('defaultValue') === 'TRUE' ? '1' : '0')]));
+// List options: the id from the hash (e.g. dateformat=mdy), else the default.
+const lists = Object.fromEntries([...xml.querySelectorAll('UserConfigurations > ListConfiguration')]
+  .map(c => [c.getAttribute('id'), opt[c.getAttribute('id')] ?? c.getAttribute('defaultValue')]));
 const ambient = flag('ambient', '0');
 
 const color = v => v?.startsWith('[CONFIGURATION.') ? theme[+v.match(/\.(\d+)\]$/)[1]] : v?.startsWith('#') ? argb(v) : v;
@@ -143,10 +146,14 @@ function shape(el, svg) {
 
 function render(el, parent) {
   switch (el.tagName) {
-    case 'Scene': case 'BooleanOption':
+    case 'Scene': case 'BooleanOption': case 'ListOption':
       [...el.children].forEach(c => render(c, parent)); break;
     case 'BooleanConfiguration': {
       const want = configs[el.getAttribute('id')] ? 'TRUE' : 'FALSE';
+      [...el.children].filter(o => o.getAttribute('id') === want).forEach(o => render(o, parent)); break;
+    }
+    case 'ListConfiguration': {
+      const want = lists[el.getAttribute('id')];
       [...el.children].filter(o => o.getAttribute('id') === want).forEach(o => render(o, parent)); break;
     }
     case 'Condition': { // first Compare whose named expression is true, else Default
@@ -168,7 +175,7 @@ function render(el, parent) {
     }
     case 'TimeText': {
       const t = DATA.time;
-      text(el, box(el, parent), el.getAttribute('format').replace(/hh|mm|ss/g, k => t[k])); break;
+      text(el, box(el, parent), el.getAttribute('format').replace(/hh|h|mm|ss/g, k => t[k])); break;
     }
     case 'PartImage': {
       const d = box(el, parent);

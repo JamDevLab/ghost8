@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Renders res/raw/watchface.xml to PNG with headless Chrome (see tools/preview.html).
 #
-# Usage: tools/preview.sh <out.png> [options]   options like "theme=1&ghost=1&ambient=0"
+# Usage: tools/preview.sh <out.png> [options]   options like "theme=1&ghostlevel=high&ambient=0"
 #        tools/preview.sh all                   regenerates the picker preview and docs/screenshots
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -27,8 +27,9 @@ if [[ "${1:-}" == all ]]; then
   render docs/screenshots/white.png "theme=0"
   render docs/screenshots/green.png "theme=1"
   render docs/screenshots/amber.png "theme=2"
-  render docs/screenshots/cyan-plain.png "theme=4&ghost=0&seconds=0&heart=0&weekday=0"
+  render docs/screenshots/cyan-plain.png "theme=4&ghostlevel=off&seconds=0&heart=0&weekday=0"
   render docs/screenshots/ambient.png "theme=0&ambient=1"
+  render docs/screenshots/ambient-date.png "theme=0&ambient=1&aoddate=1&aoddim=high"
 else
   render "$1" "${2:-}"
 fi

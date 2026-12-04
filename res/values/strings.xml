@@ -14,4 +14,16 @@
   <string name="cfg_battery">Battery</string>
   <string name="cfg_steps">Steps</string>
   <string name="cfg_stepgoal">Step goal on the line</string>
+  <string name="cfg_leadingzero">Leading zero</string>
+  <string name="cfg_dateformat">Date format</string>
+  <string name="date_dmy">DD/MM/YY</string>
+  <string name="date_dmy_dot">DD.MM.YY</string>
+  <string name="date_mdy">MM/DD/YY</string>
+  <string name="date_ymd">YY-MM-DD</string>
+  <string name="opt_off">Off</string>
+  <string name="opt_low">Low</string>
+  <string name="opt_medium">Medium</string>
+  <string name="opt_high">High</string>
+  <string name="cfg_aod_date">Date in always-on</string>
+  <string name="cfg_aod_dim">Always-on brightness</string>
 </resources>

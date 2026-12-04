@@ -14,4 +14,16 @@
   <string name="cfg_battery">Akku</string>
   <string name="cfg_steps">Schritte</string>
   <string name="cfg_stepgoal">Schrittziel im Strich</string>
+  <string name="cfg_leadingzero">Führende Null</string>
+  <string name="cfg_dateformat">Datumsformat</string>
+  <string name="date_dmy">TT/MM/JJ</string>
+  <string name="date_dmy_dot">TT.MM.JJ</string>
+  <string name="date_mdy">MM/TT/JJ</string>
+  <string name="date_ymd">JJ-MM-TT</string>
+  <string name="opt_off">Aus</string>
+  <string name="opt_low">Niedrig</string>
+  <string name="opt_medium">Mittel</string>
+  <string name="opt_high">Hoch</string>
+  <string name="cfg_aod_date">Datum im Always-on</string>
+  <string name="cfg_aod_dim">Helligkeit Always-on</string>
 </resources>

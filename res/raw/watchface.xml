@@ -16,6 +16,10 @@
 
   Theme colors: [CONFIGURATION.theme.0] = lit, .1 = ghost segments, .2 = dim grey for the
   part of the step goal line that is not reached yet.
+
+  The time is right-aligned (box x 0..449, "88:88" is 448 px wide), so "9:05" without a
+  leading zero keeps every digit in its place. Always-on dimming is one black overlay on top
+  of everything, so no part needs a copy per dim level.
 -->
 <WatchFace width="450" height="450" clipShape="CIRCLE">
   <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
@@ -24,32 +28,69 @@
 
   <UserConfigurations>
     <ColorConfiguration id="theme" displayName="@string/cfg_theme" defaultValue="white">
-      <ColorOption id="white" displayName="@string/theme_white" colors="#FFFFFFFF #FF1C1C1C #FF5A5A5A"/>
-      <ColorOption id="green" displayName="@string/theme_green" colors="#FF7CFF6B #FF0F2410 #FF2F5C29"/>
-      <ColorOption id="amber" displayName="@string/theme_amber" colors="#FFFFB000 #FF2A1D00 #FF5E4100"/>
-      <ColorOption id="red" displayName="@string/theme_red" colors="#FFFF4A3D #FF2A0B08 #FF5E1C17"/>
-      <ColorOption id="cyan" displayName="@string/theme_cyan" colors="#FF3DDCFF #FF07232A #FF16525E"/>
+      <ColorOption id="white" displayName="@string/theme_white" colors="#FFFFFFFF #FF333333 #FF5A5A5A"/>
+      <ColorOption id="green" displayName="@string/theme_green" colors="#FF7CFF6B #FF1B411D #FF2F5C29"/>
+      <ColorOption id="amber" displayName="@string/theme_amber" colors="#FFFFB000 #FF4C3400 #FF5E4100"/>
+      <ColorOption id="red" displayName="@string/theme_red" colors="#FFFF4A3D #FF4C140E #FF5E1C17"/>
+      <ColorOption id="cyan" displayName="@string/theme_cyan" colors="#FF3DDCFF #FF0D3F4C #FF16525E"/>
     </ColorConfiguration>
-    <BooleanConfiguration id="ghost" displayName="@string/cfg_ghost" defaultValue="TRUE"/>
+    <ListConfiguration id="ghostlevel" displayName="@string/cfg_ghost" defaultValue="medium">
+      <ListOption id="off" displayName="@string/opt_off"/>
+      <ListOption id="low" displayName="@string/opt_low"/>
+      <ListOption id="medium" displayName="@string/opt_medium"/>
+      <ListOption id="high" displayName="@string/opt_high"/>
+    </ListConfiguration>
+    <BooleanConfiguration id="leadingzero" displayName="@string/cfg_leadingzero" defaultValue="TRUE"/>
+    <ListConfiguration id="dateformat" displayName="@string/cfg_dateformat" defaultValue="dmy">
+      <ListOption id="dmy" displayName="@string/date_dmy"/>
+      <ListOption id="dmy_dot" displayName="@string/date_dmy_dot"/>
+      <ListOption id="mdy" displayName="@string/date_mdy"/>
+      <ListOption id="ymd" displayName="@string/date_ymd"/>
+    </ListConfiguration>
     <BooleanConfiguration id="seconds" displayName="@string/cfg_seconds" defaultValue="TRUE"/>
     <BooleanConfiguration id="weekday" displayName="@string/cfg_weekday" defaultValue="TRUE"/>
     <BooleanConfiguration id="heart" displayName="@string/cfg_heart" defaultValue="TRUE"/>
     <BooleanConfiguration id="battery" displayName="@string/cfg_battery" defaultValue="TRUE"/>
     <BooleanConfiguration id="steps" displayName="@string/cfg_steps" defaultValue="TRUE"/>
     <BooleanConfiguration id="stepgoal" displayName="@string/cfg_stepgoal" defaultValue="TRUE"/>
+    <BooleanConfiguration id="aoddate" displayName="@string/cfg_aod_date" defaultValue="FALSE"/>
+    <ListConfiguration id="aoddim" displayName="@string/cfg_aod_dim" defaultValue="medium">
+      <ListOption id="low" displayName="@string/opt_low"/>
+      <ListOption id="medium" displayName="@string/opt_medium"/>
+      <ListOption id="high" displayName="@string/opt_high"/>
+    </ListConfiguration>
   </UserConfigurations>
 
   <Scene backgroundColor="#FF000000">
 
-    <!-- Ghost segments behind hours and minutes, like a real LCD. -->
-    <BooleanConfiguration id="ghost">
-      <BooleanOption id="TRUE">
-        <PartText x="0" y="161" width="450" height="128" name="ghost_time">
+    <!-- Ghost segments behind hours and minutes, like a real LCD, in three brightness levels. -->
+    <ListConfiguration id="ghostlevel">
+      <ListOption id="off"><Group x="0" y="0" width="1" height="1" name="ghost_off"/></ListOption>
+      <ListOption id="low">
+        <Group x="0" y="161" width="450" height="128" name="ghost_low" alpha="90">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <Text align="CENTER"><Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
-        </PartText>
-      </BooleanOption>
-    </BooleanConfiguration>
+          <PartText x="0" y="0" width="449" height="128" name="ghost_time_low">
+            <Text align="END"><Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+          </PartText>
+        </Group>
+      </ListOption>
+      <ListOption id="medium">
+        <Group x="0" y="161" width="450" height="128" name="ghost_medium" alpha="150">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <PartText x="0" y="0" width="449" height="128" name="ghost_time_medium">
+            <Text align="END"><Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+          </PartText>
+        </Group>
+      </ListOption>
+      <ListOption id="high">
+        <Group x="0" y="161" width="450" height="128" name="ghost_high" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <PartText x="0" y="0" width="449" height="128" name="ghost_time_high">
+            <Text align="END"><Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+          </PartText>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
 
     <!-- Seconds above the last digit, monospaced so they never shift. -->
     <BooleanConfiguration id="seconds">
@@ -158,12 +199,6 @@
         </BooleanOption>
       </BooleanConfiguration>
 
-      <PartText x="0" y="309" width="450" height="46" name="date">
-        <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
-          <Template>%s/%s/%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
-        </Font></Text>
-      </PartText>
-
       <BooleanConfiguration id="steps">
         <BooleanOption id="TRUE">
           <PartText x="0" y="376" width="450" height="30" name="steps">
@@ -175,20 +210,93 @@
       </BooleanConfiguration>
     </Group>
 
-    <!-- Hours and minutes (12/24 h follows the system setting). -->
-    <DigitalClock x="0" y="161" width="450" height="128">
-      <Variant mode="AMBIENT" target="alpha" value="0"/>
-      <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="128">
-        <Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.0]"/>
-      </TimeText>
-    </DigitalClock>
+    <!-- Hours and minutes (12/24 h follows the system setting), same digits in always-on. -->
+    <BooleanConfiguration id="leadingzero">
+      <BooleanOption id="TRUE">
+        <DigitalClock x="0" y="161" width="449" height="128">
+          <TimeText format="hh:mm" align="END" x="0" y="0" width="449" height="128">
+            <Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.0]"/>
+          </TimeText>
+        </DigitalClock>
+      </BooleanOption>
+      <BooleanOption id="FALSE">
+        <DigitalClock x="0" y="161" width="449" height="128">
+          <TimeText format="h:mm" align="END" x="0" y="0" width="449" height="128">
+            <Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.0]"/>
+          </TimeText>
+        </DigitalClock>
+      </BooleanOption>
+    </BooleanConfiguration>
 
-    <!-- Always-on display: same digits in the same place, dimmed and without ghosts against burn-in. -->
-    <DigitalClock x="0" y="161" width="450" height="128" alpha="0">
-      <Variant mode="AMBIENT" target="alpha" value="255"/>
-      <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="128" alpha="170">
-        <Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.0]"/>
-      </TimeText>
-    </DigitalClock>
+    <!-- Date in the chosen format. Also shown in always-on unless masked below. -->
+    <ListConfiguration id="dateformat">
+      <ListOption id="dmy">
+        <Group x="0" y="309" width="450" height="46" name="date_dmy">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy">
+            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+              <Template>%s/%s/%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Group>
+      </ListOption>
+      <ListOption id="dmy_dot">
+        <Group x="0" y="309" width="450" height="46" name="date_dmy_dot">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy_dot">
+            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+              <Template>%s.%s.%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Group>
+      </ListOption>
+      <ListOption id="mdy">
+        <Group x="0" y="309" width="450" height="46" name="date_mdy">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_mdy">
+            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+              <Template>%s/%s/%s<Parameter expression="[MONTH_Z]"/><Parameter expression="[DAY_Z]"/><Parameter expression="[YEAR_S]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Group>
+      </ListOption>
+      <ListOption id="ymd">
+        <Group x="0" y="309" width="450" height="46" name="date_ymd">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_ymd">
+            <Text align="CENTER"><Font family="seglab_prop" size="46" color="[CONFIGURATION.theme.0]">
+              <Template>%s-%s-%s<Parameter expression="[YEAR_S]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[DAY_Z]"/></Template>
+            </Font></Text>
+          </PartText>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
+    <BooleanConfiguration id="aoddate">
+      <BooleanOption id="FALSE">
+        <Group x="0" y="305" width="450" height="54" name="aod_date_mask" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255"/>
+          <PartDraw x="0" y="0" width="450" height="54" name="aod_date_mask_fill">
+            <Rectangle x="0" y="0" width="450" height="54"><Fill color="#FF000000"/></Rectangle>
+          </PartDraw>
+        </Group>
+      </BooleanOption>
+    </BooleanConfiguration>
+
+    <!-- Always-on dimming: a black overlay that only shows in ambient mode (last, so on top). -->
+    <ListConfiguration id="aoddim">
+      <ListOption id="low">
+        <Group x="0" y="0" width="450" height="450" name="aod_dim_low" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="150"/>
+          <PartDraw x="0" y="0" width="450" height="450" name="aod_dim_fill_low">
+            <Rectangle x="0" y="0" width="450" height="450"><Fill color="#FF000000"/></Rectangle>
+          </PartDraw>
+        </Group>
+      </ListOption>
+      <ListOption id="medium">
+        <Group x="0" y="0" width="450" height="450" name="aod_dim_medium" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="85"/>
+          <PartDraw x="0" y="0" width="450" height="450" name="aod_dim_fill_medium">
+            <Rectangle x="0" y="0" width="450" height="450"><Fill color="#FF000000"/></Rectangle>
+          </PartDraw>
+        </Group>
+      </ListOption>
+      <ListOption id="high"><Group x="0" y="0" width="1" height="1" name="aod_dim_high"/></ListOption>
+    </ListConfiguration>
   </Scene>
 </WatchFace>

@@ -26,14 +26,14 @@ SegLab is a digital watch face for Wear OS 4+ that looks like a classic LCD: big
 ## Features
 
 - **Seven-segment time**: hours and minutes, 12 or 24 hours following your watch settings, plus seconds.
-- **Ghost segments**: unlit segments of the time shine through dimly, like a real LCD (can be turned off).
-- **Date as DD/MM/YY** and a two-letter weekday in 14-segment style.
+- **Ghost segments**: unlit segments of the time shine through dimly, like a real LCD (off, low, medium or high).
+- **Date** as DD/MM/YY, DD.MM.YY, MM/DD/YY or YY-MM-DD, and a two-letter weekday in 14-segment style.
 - **Own segment font**: generated from code, in the style of classic LCD watches, with real `/` and `%`. Everything except the time uses a proportional cut, so values and icons stay centred.
 - **Heart rate and battery (bar icon)** at the top, split at the centre line: icon left, value right. **Steps** at the bottom.
 - **Five color themes**: white, LCD green, amber, red, cyan.
 - **Step goal** on the line below the time: the reached part is lit, the rest grey (optional).
-- **Show or hide** seconds, weekday, heart rate, battery and steps.
-- **Always-on mode**: only the time, dimmed, in the same place.
+- **Show or hide** seconds, weekday, heart rate, battery and steps. Leading zero of the hour can be turned off.
+- **Always-on mode**: the time in the same place, optionally with the date, in three brightness levels.
 - **English and German** settings.
 
 Change the theme and options on the watch: long-press the watch face, then tap **Customize**.
