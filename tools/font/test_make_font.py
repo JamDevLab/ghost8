@@ -25,11 +25,11 @@ class FontTest(unittest.TestCase):
         time_chars = "0123456789:8"
         info_chars = "0123456789/%" + "MODIFRSATUWEH" + "".join(mf.BATTERY) + mf.HEART + mf.STEPS
         fonts = mf.fonts()
-        for name in ("seglab_bold.ttf",):
+        for name in ("ghost8_bold.ttf",):
             for ch in time_chars:
                 self.assertIn(ch, fonts[name][1], f"{name} misses {ch!r}")
         for ch in info_chars:
-            self.assertIn(ch, fonts["seglab_prop.ttf"][1], f"prop misses {ch!r}")
+            self.assertIn(ch, fonts["ghost8_prop.ttf"][1], f"prop misses {ch!r}")
 
     def test_time_digits_are_monospaced(self):
         shapes = mf.glyph_shapes(mf.BOLD)
@@ -37,7 +37,7 @@ class FontTest(unittest.TestCase):
         self.assertEqual(widths, {mf.DIGIT_ADVANCE})
 
     def test_proportional_one_is_narrower(self):
-        prop = mf.fonts()["seglab_prop.ttf"][1]
+        prop = mf.fonts()["ghost8_prop.ttf"][1]
         self.assertLess(prop["1"][0], prop["8"][0])
         for ch, (adv, polys) in prop.items():
             xs = [x for x, _ in points(polys)]
@@ -54,7 +54,7 @@ class FontTest(unittest.TestCase):
     def test_built_font_maps_lower_case_and_metrics(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "f.ttf"
-            style, shapes = mf.fonts()["seglab_prop.ttf"]
+            style, shapes = mf.fonts()["ghost8_prop.ttf"]
             mf.build(style, shapes, path)
             font = TTFont(path)
             cmap = font.getBestCmap()

@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Generate the SegLab LCD segment fonts.
+"""Generate the Ghost8 LCD segment fonts.
 
-- seglab_bold.ttf   monospaced, for the big time and its ghost digits
-- seglab_prop.ttf   proportional, with icons, for everything else (centred as one unit)
+- ghost8_bold.ttf   monospaced, for the big time and its ghost digits
+- ghost8_prop.ttf   proportional, with icons, for everything else (centred as one unit)
 
 Every glyph is a set of segments on one shared grid, so a ghost glyph ("8" for digits,
 "~" for letters) covers exactly the segments any other glyph can light. Metrics match
 the layout in res/raw/watchface.xml: 1000 units per em, ascent 1000, descent 0, so a
 glyph fills its text box from top to bottom.
 
-Usage: .venv/bin/python tools/font/make_font.py   (writes res/font/seglab_*.ttf)
+Usage: .venv/bin/python tools/font/make_font.py   (writes res/font/ghost8_*.ttf)
 """
 import math
 from pathlib import Path
@@ -17,7 +17,7 @@ from pathlib import Path
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-FAMILY = "SegLab LCD"
+FAMILY = "Ghost8 LCD"
 LEFT, RIGHT, BOTTOM, TOP = 85, 715, 0, 1000  # digit cell: 0.63 wide per 1.0 high
 DIGIT_ADVANCE = 800
 GAP = 22  # space between neighbouring segments
@@ -274,8 +274,8 @@ BOLD = 145  # segment thickness
 def fonts():
     """File name -> (style, glyph shapes)."""
     return {
-        "seglab_bold.ttf": ("Bold", glyph_shapes(BOLD)),
-        "seglab_prop.ttf": ("Proportional", proportional(glyph_shapes(BOLD, with_icons=True))),
+        "ghost8_bold.ttf": ("Bold", glyph_shapes(BOLD)),
+        "ghost8_prop.ttf": ("Proportional", proportional(glyph_shapes(BOLD, with_icons=True))),
     }
 
 

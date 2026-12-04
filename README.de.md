@@ -2,19 +2,19 @@
 
 <img src="res/drawable-nodpi/preview.png" width="96" alt="">
 
-# SegLab
+# Ghost8
 
 ### Siebensegment-LCD-Zifferblatt für Wear OS
 
 [English](README.md) · **Deutsch**
 
-[![Release](https://img.shields.io/github/v/release/JamDevLab/seglab)](https://github.com/JamDevLab/seglab/releases/latest)
+[![Release](https://img.shields.io/github/v/release/JamDevLab/ghost8)](https://github.com/JamDevLab/ghost8/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
-[![CI](https://github.com/JamDevLab/seglab/actions/workflows/ci.yml/badge.svg)](https://github.com/JamDevLab/seglab/actions/workflows/ci.yml)
+[![CI](https://github.com/JamDevLab/ghost8/actions/workflows/ci.yml/badge.svg)](https://github.com/JamDevLab/ghost8/actions/workflows/ci.yml)
 
 </div>
 
-SegLab ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen LCD-Anzeige: große Siebensegment-Ziffern, hinter denen die unbeleuchteten „Geistersegmente“ durchscheinen. Es ist von Hand im [Watch Face Format](https://developer.android.com/training/wearables/wff) von Google geschrieben. Auf der Uhr läuft also kein eigener Code, und die ganze APK ist etwa 60 KB groß.
+Ghost8 ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen LCD-Anzeige: große Siebensegment-Ziffern, hinter denen die unbeleuchteten „Geistersegmente“ durchscheinen. Es ist von Hand im [Watch Face Format](https://developer.android.com/training/wearables/wff) von Google geschrieben. Auf der Uhr läuft also kein eigener Code, und die ganze APK ist etwa 60 KB groß.
 
 <p>
 <img src="docs/screenshots/white.png" width="200" alt="Thema Weiß">
@@ -44,17 +44,17 @@ Thema und Optionen änderst du auf der Uhr: Zifferblatt lange drücken, dann **A
 
 ## Schnellstart
 
-1. `SegLab-X.Y.Z.apk` aus dem [neuesten Release](https://github.com/JamDevLab/seglab/releases/latest) herunterladen.
+1. `Ghost8-X.Y.Z.apk` aus dem [neuesten Release](https://github.com/JamDevLab/ghost8/releases/latest) herunterladen.
 2. Auf der Uhr die **Entwickleroptionen** und **Debugging über WLAN** einschalten.
 3. Mit [adb](https://developer.android.com/tools/adb) vom Computer installieren:
 
    ```sh
    adb pair <uhr-ip>:<pairing-port>
    adb connect <uhr-ip>:<port>
-   adb install SegLab-X.Y.Z.apk
+   adb install Ghost8-X.Y.Z.apk
    ```
 
-4. Aktuelles Zifferblatt lange drücken, ans Ende wischen, **Hinzufügen** tippen und **SegLab** wählen.
+4. Aktuelles Zifferblatt lange drücken, ans Ende wischen, **Hinzufügen** tippen und **Ghost8** wählen.
 
 Den Download vorher mit `sha256sum -c SHA256SUMS.txt` prüfen.
 
@@ -64,11 +64,11 @@ Voraussetzungen: Java 17+, Android SDK (build-tools und eine Plattform), Google 
 
 ```sh
 ./build.sh validate      # Tests: WFF-Schema-Validator
-./build.sh               # build/seglab-<version>.apk, prüft auch den Speicherbedarf (Google-Tool)
+./build.sh               # build/ghost8-<version>.apk, prüft auch den Speicherbedarf (Google-Tool)
 tools/preview.sh all     # Vorschau und docs/screenshots neu aus der XML erzeugen
 python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 .venv/bin/python -m unittest discover -s tools/font   # Tests der Schrift
-.venv/bin/python tools/font/make_font.py              # res/font/seglab_*.ttf neu erzeugen
+.venv/bin/python tools/font/make_font.py              # res/font/ghost8_*.ttf neu erzeugen
 ```
 
 `build.sh` lädt beim ersten Lauf Googles Validator-Jars nach `.tools/` und prüft ihre Prüfsummen. Gradle ist nicht nötig: Die APK enthält nur Ressourcen (`android:hasCode="false"`).
@@ -78,7 +78,7 @@ python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 | Pfad | Inhalt |
 |---|---|
 | `res/raw/watchface.xml` | Das ganze Zifferblatt (Layout, Daten, Einstellungen) |
-| `res/font/` | Schriften SegLab LCD (inkl. Akku-, Herz- und Schritt-Symbol), erzeugt von `tools/font/make_font.py` |
+| `res/font/` | Schriften Ghost8 LCD (inkl. Akku-, Herz- und Schritt-Symbol), erzeugt von `tools/font/make_font.py` |
 | `tools/preview.html` | Kleiner Renderer für den hier genutzten Teil des WFF, für Vorschauen ohne Emulator |
 
 ### Bekannte Einschränkungen
@@ -97,7 +97,7 @@ Dieses Projekt wurde mit Hilfe von KI-Werkzeugen (Claude von Anthropic) entwicke
 
 ## Lizenz
 
-SegLab steht unter der [GNU Affero General Public License v3.0](LICENSE) oder neuer (AGPL-3.0-or-later). Copyright (C) 2026 JamDevLab. Drittkomponenten: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Ghost8 steht unter der [GNU Affero General Public License v3.0](LICENSE) oder neuer (AGPL-3.0-or-later). Copyright (C) 2026 JamDevLab. Drittkomponenten: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ### Haftungsausschluss
 

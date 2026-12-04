@@ -1,6 +1,6 @@
 # Third-party notices
 
-SegLab bundles no third-party components. The font and icons are made in this repository.
+Ghost8 bundles no third-party components. The font and icons are made in this repository.
 
 Build-time tools that are downloaded but not bundled:
 

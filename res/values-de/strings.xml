@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">SegLab</string>
+  <string name="app_name">Ghost8</string>
   <string name="cfg_theme">Farbe</string>
   <string name="theme_white">Weiß</string>
   <string name="theme_green">LCD-Grün</string>

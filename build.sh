@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Builds the SegLab watch face APK without Gradle:
+# Builds the Ghost8 watch face APK without Gradle:
 #   validate XML -> check memory footprint -> aapt2 compile/link -> zipalign -> apksigner
 #
-# Usage: ./build.sh            -> build/seglab-<version>.apk
+# Usage: ./build.sh            -> build/ghost8-<version>.apk
 #        ./build.sh validate   -> only run the checks (used as the test suite)
 #
 # Signing: set KEYSTORE (path), SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS and
@@ -56,7 +56,7 @@ package() {
     keytool -genkeypair -keystore "$ks" -storepass android -keypass android -alias androiddebugkey \
       -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
   fi
-  local apk="build/seglab-$VERSION.apk"
+  local apk="build/ghost8-$VERSION.apk"
   "$BT/apksigner" sign --ks "$ks" \
     --ks-pass env:SIGNING_STORE_PASSWORD --key-pass env:SIGNING_KEY_PASSWORD \
     --ks-key-alias "$SIGNING_KEY_ALIAS" --out "$apk" "$out/aligned.apk"

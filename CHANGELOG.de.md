@@ -14,4 +14,4 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Gedimmter Always-on-Modus mit denselben Ziffern an derselben Stelle.
 - Einstellungen auf Englisch und Deutsch.
 - Optionen für führende Null, Datumsformat (fünf Varianten), Helligkeit der Geistersegmente, Datum im Always-on und Helligkeit im Always-on.
-- Eigene Segmentschrift SegLab LCD, per Skript erzeugt, mit `/`, `%`, 14-Segment-Buchstaben, proportionalem Schnitt sowie Akku-, Herz- und Schritt-Symbol.
+- Eigene Segmentschrift Ghost8 LCD, per Skript erzeugt, mit `/`, `%`, 14-Segment-Buchstaben, proportionalem Schnitt sowie Akku-, Herz- und Schritt-Symbol.

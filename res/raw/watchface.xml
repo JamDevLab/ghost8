@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  SegLab watch face (Watch Face Format v1).
+  Ghost8 watch face (Watch Face Format v1).
   SPDX-License-Identifier: AGPL-3.0-or-later
 
   Fonts (tools/font/make_font.py), 1000 units per em, glyphs fill exactly 1 em:
-  - seglab_bold: monospaced. Digit advance 0.8 em with the ink at 0.085..0.715,
+  - ghost8_bold: monospaced. Digit advance 0.8 em with the ink at 0.085..0.715,
     ":" 0.3 em. The ghost "88:88" therefore lines up with the real time in the same box,
     and every digit of the time and seconds keeps its place.
-  - seglab_prop: proportional, plus icons U+E000..E004 (battery 0..4 bars), U+E010 (heart)
+  - ghost8_prop: proportional, plus icons U+E000..E004 (battery 0..4 bars), U+E010 (heart)
     and U+E011 (steps), so "icon + value" is centred as one unit whatever the digit count.
 
   Layout (450 x 450): time 128 px high at y 161..289, ink x 12..438. Weekday and seconds are
@@ -20,6 +20,8 @@
   The time is right-aligned (box x 0..449, "88:88" is 448 px wide), so "9:05" without a
   leading zero keeps every digit in its place. Always-on dimming is one black overlay on top
   of everything, so no part needs a copy per dim level.
+
+  Divider at y 299..302 with 10 px to the time ink (bottom 289) and to the date (top 312).
 -->
 <WatchFace width="450" height="450" clipShape="CIRCLE">
   <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
@@ -53,7 +55,7 @@
     <BooleanConfiguration id="heart" displayName="@string/cfg_heart" defaultValue="TRUE"/>
     <BooleanConfiguration id="battery" displayName="@string/cfg_battery" defaultValue="TRUE"/>
     <BooleanConfiguration id="steps" displayName="@string/cfg_steps" defaultValue="TRUE"/>
-    <BooleanConfiguration id="stepgoal" displayName="@string/cfg_stepgoal" defaultValue="TRUE"/>
+    <BooleanConfiguration id="stepgoal" displayName="@string/cfg_stepgoal" defaultValue="FALSE"/>
     <BooleanConfiguration id="aoddate" displayName="@string/cfg_aod_date" defaultValue="FALSE"/>
     <ListConfiguration id="aoddim" displayName="@string/cfg_aod_dim" defaultValue="medium">
       <ListOption id="low" displayName="@string/opt_low"/>
@@ -71,7 +73,7 @@
         <Group x="0" y="161" width="450" height="128" name="ghost_low" alpha="90">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
           <PartText x="0" y="0" width="449" height="128" name="ghost_time_low">
-            <Text align="END"><Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+            <Text align="END"><Font family="ghost8_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
           </PartText>
         </Group>
       </ListOption>
@@ -79,7 +81,7 @@
         <Group x="0" y="161" width="450" height="128" name="ghost_medium" alpha="150">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
           <PartText x="0" y="0" width="449" height="128" name="ghost_time_medium">
-            <Text align="END"><Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+            <Text align="END"><Font family="ghost8_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
           </PartText>
         </Group>
       </ListOption>
@@ -87,7 +89,7 @@
         <Group x="0" y="161" width="450" height="128" name="ghost_high" alpha="255">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
           <PartText x="0" y="0" width="449" height="128" name="ghost_time_high">
-            <Text align="END"><Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+            <Text align="END"><Font family="ghost8_bold" size="128" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
           </PartText>
         </Group>
       </ListOption>
@@ -96,10 +98,10 @@
     <!-- Seconds above the last digit, monospaced so they never shift. -->
     <BooleanConfiguration id="seconds">
       <BooleanOption id="TRUE">
-        <DigitalClock x="353" y="115" width="89" height="40">
+        <DigitalClock x="357" y="116" width="81" height="38">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <TimeText format="ss" align="CENTER" x="0" y="0" width="89" height="40">
-            <Font family="seglab_bold" size="40" color="[CONFIGURATION.theme.0]"/>
+          <TimeText format="ss" align="CENTER" x="0" y="0" width="81" height="38">
+            <Font family="ghost8_bold" size="38" color="[CONFIGURATION.theme.0]"/>
           </TimeText>
         </DigitalClock>
       </BooleanOption>
@@ -114,10 +116,10 @@
         <BooleanOption id="TRUE">
           <Group x="0" y="30" width="450" height="34" name="heart">
             <PartText x="0" y="0" width="217" height="34" name="heart_icon">
-              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE010;</Font></Text>
             </PartText>
             <PartText x="233" y="0" width="217" height="34" name="heart_rate">
-              <Text align="START"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
+              <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s<Parameter expression="[HEART_RATE]"/></Template></Font></Text>
             </PartText>
           </Group>
         </BooleanOption>
@@ -130,26 +132,26 @@
             <!-- Exactly one level glyph is opaque: alpha from clamp() steps, no Condition needed. -->
             <PartText x="0" y="0" width="217" height="34" name="battery_icon_0">
               <Transform target="alpha" value="255 * (1 - clamp([BATTERY_PERCENT] - 12, 0, 1))"/>
-              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE000;</Font></Text>
             </PartText>
             <PartText x="0" y="0" width="217" height="34" name="battery_icon_1">
               <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 12, 0, 1) - clamp([BATTERY_PERCENT] - 37, 0, 1))"/>
-              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE001;</Font></Text>
             </PartText>
             <PartText x="0" y="0" width="217" height="34" name="battery_icon_2">
               <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 37, 0, 1) - clamp([BATTERY_PERCENT] - 62, 0, 1))"/>
-              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE002;</Font></Text>
             </PartText>
             <PartText x="0" y="0" width="217" height="34" name="battery_icon_3">
               <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 62, 0, 1) - clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE003;</Font></Text>
             </PartText>
             <PartText x="0" y="0" width="217" height="34" name="battery_icon_4">
               <Transform target="alpha" value="255 * (clamp([BATTERY_PERCENT] - 87, 0, 1))"/>
-              <Text align="END"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
+              <Text align="END"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">&#xE004;</Font></Text>
             </PartText>
             <PartText x="233" y="0" width="217" height="34" name="battery_percent">
-              <Text align="START"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
+              <Text align="START"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]"><Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template></Font></Text>
             </PartText>
           </Group>
         </BooleanOption>
@@ -158,8 +160,8 @@
       <!-- Two-letter weekday ("Fr." / "Fri" -> "FR") above the first digit. -->
       <BooleanConfiguration id="weekday">
         <BooleanOption id="TRUE">
-          <PartText x="8" y="115" width="89" height="40" name="weekday">
-            <Text align="CENTER"><Font family="seglab_prop" size="40" color="[CONFIGURATION.theme.0]">
+          <PartText x="12" y="116" width="81" height="38" name="weekday">
+            <Text align="CENTER"><Font family="ghost8_prop" size="38" color="[CONFIGURATION.theme.0]">
               <Upper><Template>%s<Parameter expression="subText([DAY_OF_WEEK_S], 0, 2)"/></Template></Upper>
             </Font></Text>
           </PartText>
@@ -191,7 +193,7 @@
       <BooleanConfiguration id="steps">
         <BooleanOption id="TRUE">
           <PartText x="0" y="372" width="450" height="34" name="steps">
-            <Text align="CENTER"><Font family="seglab_prop" size="34" color="[CONFIGURATION.theme.0]">
+            <Text align="CENTER"><Font family="ghost8_prop" size="34" color="[CONFIGURATION.theme.0]">
               <Template>&#xE011; %s<Parameter expression="[STEP_COUNT]"/></Template>
             </Font></Text>
           </PartText>
@@ -204,14 +206,14 @@
       <BooleanOption id="TRUE">
         <DigitalClock x="0" y="161" width="449" height="128">
           <TimeText format="hh:mm" align="END" x="0" y="0" width="449" height="128">
-            <Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.0]"/>
+            <Font family="ghost8_bold" size="128" color="[CONFIGURATION.theme.0]"/>
           </TimeText>
         </DigitalClock>
       </BooleanOption>
       <BooleanOption id="FALSE">
         <DigitalClock x="0" y="161" width="449" height="128">
           <TimeText format="h:mm" align="END" x="0" y="0" width="449" height="128">
-            <Font family="seglab_bold" size="128" color="[CONFIGURATION.theme.0]"/>
+            <Font family="ghost8_bold" size="128" color="[CONFIGURATION.theme.0]"/>
           </TimeText>
         </DigitalClock>
       </BooleanOption>
@@ -220,45 +222,45 @@
     <!-- Date in the chosen format. Also shown in always-on unless masked below. -->
     <ListConfiguration id="dateformat">
       <ListOption id="dmy">
-        <Group x="0" y="306" width="450" height="50" name="date_dmy">
-          <PartText x="0" y="0" width="450" height="50" name="date_text_dmy">
-            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="312" width="450" height="46" name="date_dmy">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy">
+            <Text align="CENTER"><Font family="ghost8_prop" size="46" color="[CONFIGURATION.theme.0]">
               <Template>%s/%s/%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
       </ListOption>
       <ListOption id="dmy_dot">
-        <Group x="0" y="306" width="450" height="50" name="date_dmy_dot">
-          <PartText x="0" y="0" width="450" height="50" name="date_text_dmy_dot">
-            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="312" width="450" height="46" name="date_dmy_dot">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy_dot">
+            <Text align="CENTER"><Font family="ghost8_prop" size="46" color="[CONFIGURATION.theme.0]">
               <Template>%s.%s.%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
       </ListOption>
       <ListOption id="dmy_dash">
-        <Group x="0" y="306" width="450" height="50" name="date_dmy_dash">
-          <PartText x="0" y="0" width="450" height="50" name="date_text_dmy_dash">
-            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="312" width="450" height="46" name="date_dmy_dash">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_dmy_dash">
+            <Text align="CENTER"><Font family="ghost8_prop" size="46" color="[CONFIGURATION.theme.0]">
               <Template>%s-%s-%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
       </ListOption>
       <ListOption id="mdy">
-        <Group x="0" y="306" width="450" height="50" name="date_mdy">
-          <PartText x="0" y="0" width="450" height="50" name="date_text_mdy">
-            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="312" width="450" height="46" name="date_mdy">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_mdy">
+            <Text align="CENTER"><Font family="ghost8_prop" size="46" color="[CONFIGURATION.theme.0]">
               <Template>%s/%s/%s<Parameter expression="[MONTH_Z]"/><Parameter expression="[DAY_Z]"/><Parameter expression="[YEAR_S]"/></Template>
             </Font></Text>
           </PartText>
         </Group>
       </ListOption>
       <ListOption id="ymd">
-        <Group x="0" y="306" width="450" height="50" name="date_ymd">
-          <PartText x="0" y="0" width="450" height="50" name="date_text_ymd">
-            <Text align="CENTER"><Font family="seglab_prop" size="50" color="[CONFIGURATION.theme.0]">
+        <Group x="0" y="312" width="450" height="46" name="date_ymd">
+          <PartText x="0" y="0" width="450" height="46" name="date_text_ymd">
+            <Text align="CENTER"><Font family="ghost8_prop" size="46" color="[CONFIGURATION.theme.0]">
               <Template>%s-%s-%s<Parameter expression="[YEAR_S]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[DAY_Z]"/></Template>
             </Font></Text>
           </PartText>
@@ -267,10 +269,10 @@
     </ListConfiguration>
     <BooleanConfiguration id="aoddate">
       <BooleanOption id="FALSE">
-        <Group x="0" y="303" width="450" height="58" name="aod_date_mask" alpha="0">
+        <Group x="0" y="306" width="450" height="56" name="aod_date_mask" alpha="0">
           <Variant mode="AMBIENT" target="alpha" value="255"/>
-          <PartDraw x="0" y="0" width="450" height="58" name="aod_date_mask_fill">
-            <Rectangle x="0" y="0" width="450" height="58"><Fill color="#FF000000"/></Rectangle>
+          <PartDraw x="0" y="0" width="450" height="56" name="aod_date_mask_fill">
+            <Rectangle x="0" y="0" width="450" height="56"><Fill color="#FF000000"/></Rectangle>
           </PartDraw>
         </Group>
       </BooleanOption>
