@@ -27,7 +27,8 @@ SegLab ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen L
 
 - **Siebensegment-Uhrzeit**: Stunden und Minuten, 12 oder 24 Stunden nach Uhreinstellung, dazu Sekunden.
 - **Geistersegmente**: Unbeleuchtete Segmente scheinen schwach durch wie bei einem echten LCD (abschaltbar).
-- **Datum als TT/MM/JJ** und Wochentag in einer 14-Segment-Schrift.
+- **Datum als TT/MM/JJ** und Wochentag mit zwei Buchstaben im 14-Segment-Stil.
+- **Eigene Segmentschrift**: aus Code erzeugt, mit echtem `/` und `%` und Geisterzeichen, die zu jedem Zeichen passen.
 - **Akku, Schritte und Puls** auf einen Blick.
 - **Fünf Farbthemen**: Weiß, LCD-Grün, Bernstein, Rot, Cyan.
 - **Schrittziel-Ring** am Rand (optional).
@@ -58,13 +59,16 @@ Den Download vorher mit `sha256sum -c SHA256SUMS.txt` prüfen.
 
 ## Entwicklung
 
-Voraussetzungen: Java 17+, Android SDK (build-tools und eine Plattform), Google Chrome für die Vorschauen.
+Voraussetzungen: Java 17+, Android SDK (build-tools und eine Plattform), Google Chrome für die Vorschauen, Python 3 mit `fonttools` für die Schrift.
 
 ```sh
 ./build.sh validate      # Tests: WFF-Schema-Validator
 ./build.sh               # build/seglab-<version>.apk, prüft auch den Speicherbedarf (Google-Tool)
 tools/preview.sh all     # Vorschau und docs/screenshots neu aus der XML erzeugen
 tools/icons.sh           # icons/*.svg neu rastern (braucht rsvg-convert)
+python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
+.venv/bin/python -m unittest discover -s tools/font   # Tests der Schrift
+.venv/bin/python tools/font/make_font.py              # res/font/seglab_*.ttf neu erzeugen
 ```
 
 `build.sh` lädt beim ersten Lauf Googles Validator-Jars nach `.tools/` und prüft ihre Prüfsummen. Gradle ist nicht nötig: Die APK enthält nur Ressourcen (`android:hasCode="false"`).
@@ -74,14 +78,14 @@ tools/icons.sh           # icons/*.svg neu rastern (braucht rsvg-convert)
 | Pfad | Inhalt |
 |---|---|
 | `res/raw/watchface.xml` | Das ganze Zifferblatt (Layout, Daten, Einstellungen) |
-| `res/font/` | DSEG-Schriften (OFL-1.1) |
+| `res/font/` | Schrift SegLab LCD, erzeugt von `tools/font/make_font.py` |
 | `icons/` | SVG-Quellen der Schritt- und Herz-Symbole |
 | `tools/preview.html` | Kleiner Renderer für den hier genutzten Teil des WFF, für Vorschauen ohne Emulator |
 
 ### Bekannte Einschränkungen
 
 - Die Vorschauen stammen aus einem Browser-Renderer. Auf der echten Uhr können Positionen um ein paar Pixel abweichen.
-- Wochentage mit Zeichen außerhalb A–Z (z. B. Akzente) fallen auf die Systemschrift zurück, weil DSEG nur lateinische Buchstaben hat.
+- Die Schrift hat nur A–Z, Ziffern und ein paar Zeichen. Wochentage mit anderen Buchstaben (z. B. Akzente) fallen auf die Systemschrift zurück.
 - Der Puls zeigt 0, bis die Uhr ihn gemessen hat.
 
 ## Mitwirken

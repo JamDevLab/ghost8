@@ -4,9 +4,10 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 
   Layout notes:
-  - DSEG fonts are monospaced: every digit is 0.816 em wide, ":" is 0.2 em, and glyphs fill
-    exactly 1 em (no descent). Ghost text ("8" in DSEG7, "~" in DSEG14 = all segments lit)
-    therefore lines up with the real digits when both use the same box and alignment.
+  - The SegLab LCD font (tools/font/make_font.py) is monospaced: digits, letters and space are
+    0.82 em wide, ":" 0.26 em, "/" 0.42 em, and glyphs fill exactly 1 em (no descent).
+    Ghost text ("8" = all 7 segments, "~" = all 14 segments) therefore lines up with the real
+    text when both use the same box, alignment and character count.
   - Text boxes are exactly one font size high, so the glyphs fill the box.
   - Theme colors: [CONFIGURATION.theme.0] = lit segments, [CONFIGURATION.theme.1] = ghost segments.
 -->
@@ -46,34 +47,28 @@
       </BooleanOption>
     </BooleanConfiguration>
 
-    <!-- Ghost segments: all segments dimly lit behind every number, like a real LCD. -->
+    <!-- Ghost segments: all segments dimly lit behind every value, like a real LCD. -->
     <BooleanConfiguration id="ghost">
       <BooleanOption id="TRUE">
         <Group x="0" y="0" width="450" height="450" name="ghosts">
           <Variant mode="AMBIENT" target="alpha" value="0"/>
-          <PartText x="186" y="82" width="59" height="24" name="ghost_battery">
-            <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.1]">888</Font></Text>
+          <PartText x="186" y="82" width="79" height="24" name="ghost_battery">
+            <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.1]">888%</Font></Text>
           </PartText>
-          <PartText x="31" y="122" width="100" height="30" name="ghost_weekday">
-            <Text align="START"><Font family="dseg14_classic_bold" size="30" color="[CONFIGURATION.theme.1]">~~~</Font></Text>
+          <PartText x="27" y="122" width="60" height="30" name="ghost_weekday">
+            <Text align="START"><Font family="seglab_bold" size="30" color="[CONFIGURATION.theme.1]">~~</Font></Text>
           </PartText>
           <PartText x="0" y="162" width="450" height="112" name="ghost_time">
-            <Text align="CENTER"><Font family="dseg7_classic_bold" size="112" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+            <Text align="CENTER"><Font family="seglab_bold" size="112" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
           </PartText>
-          <PartText x="101" y="318" width="66" height="40" name="ghost_day">
-            <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.1]">88</Font></Text>
-          </PartText>
-          <PartText x="193" y="318" width="66" height="40" name="ghost_month">
-            <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.1]">88</Font></Text>
-          </PartText>
-          <PartText x="285" y="318" width="66" height="40" name="ghost_year">
-            <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.1]">88</Font></Text>
+          <PartText x="0" y="318" width="450" height="40" name="ghost_date">
+            <Text align="CENTER"><Font family="seglab_bold" size="40" color="[CONFIGURATION.theme.1]">88/88/88</Font></Text>
           </PartText>
           <PartText x="137" y="380" width="98" height="24" name="ghost_steps">
-            <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.1]">88888</Font></Text>
+            <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.1]">88888</Font></Text>
           </PartText>
           <PartText x="285" y="380" width="59" height="24" name="ghost_heart_rate">
-            <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.1]">888</Font></Text>
+            <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.1]">888</Font></Text>
           </PartText>
         </Group>
       </BooleanOption>
@@ -85,14 +80,14 @@
           <Variant mode="AMBIENT" target="alpha" value="0"/>
           <BooleanConfiguration id="ghost">
             <BooleanOption id="TRUE">
-              <PartText x="359" y="120" width="60" height="34" name="ghost_seconds">
-                <Text align="END"><Font family="dseg7_classic_bold" size="34" color="[CONFIGURATION.theme.1]">88</Font></Text>
+              <PartText x="363" y="120" width="60" height="34" name="ghost_seconds">
+                <Text align="END"><Font family="seglab_bold" size="34" color="[CONFIGURATION.theme.1]">88</Font></Text>
               </PartText>
             </BooleanOption>
           </BooleanConfiguration>
-          <DigitalClock x="359" y="120" width="60" height="34">
+          <DigitalClock x="363" y="120" width="60" height="34">
             <TimeText format="ss" align="END" x="0" y="0" width="60" height="34">
-              <Font family="dseg7_classic_bold" size="34" color="[CONFIGURATION.theme.0]"/>
+              <Font family="seglab_bold" size="34" color="[CONFIGURATION.theme.0]"/>
             </TimeText>
           </DigitalClock>
         </Group>
@@ -119,18 +114,16 @@
           <Fill color="[CONFIGURATION.theme.0]"/>
         </Rectangle>
       </PartDraw>
-      <PartText x="186" y="82" width="59" height="24" name="battery_percent">
-        <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.0]">
-          <Template>%s<Parameter expression="[BATTERY_PERCENT]"/></Template>
+      <PartText x="186" y="82" width="79" height="24" name="battery_percent">
+        <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.0]">
+          <Template>%s%%<Parameter expression="[BATTERY_PERCENT]"/></Template>
         </Font></Text>
       </PartText>
-      <PartText x="248" y="88" width="18" height="18" name="battery_sign">
-        <Text align="START"><Font family="dseg14_classic_bold" size="18" color="[CONFIGURATION.theme.0]">%</Font></Text>
-      </PartText>
 
-      <PartText x="31" y="122" width="100" height="30" name="weekday">
-        <Text align="START"><Font family="dseg14_classic_bold" size="30" color="[CONFIGURATION.theme.0]">
-          <Upper><Template>%s<Parameter expression="[DAY_OF_WEEK_S]"/></Template></Upper>
+      <!-- Two-letter weekday: "Fr." / "Fri" -> "FR". -->
+      <PartText x="27" y="122" width="60" height="30" name="weekday">
+        <Text align="START"><Font family="seglab_bold" size="30" color="[CONFIGURATION.theme.0]">
+          <Upper><Template>%s<Parameter expression="subText([DAY_OF_WEEK_S], 0, 2)"/></Template></Upper>
         </Font></Text>
       </PartText>
 
@@ -140,36 +133,17 @@
         </Rectangle>
       </PartDraw>
 
-      <!-- Date DD/MM/YY. DSEG has no usable "/", so the slashes are drawn as slanted segments. -->
-      <PartText x="101" y="318" width="66" height="40" name="day">
-        <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.0]">
-          <Template>%s<Parameter expression="[DAY_Z]"/></Template>
+      <PartText x="0" y="318" width="450" height="40" name="date">
+        <Text align="CENTER"><Font family="seglab_bold" size="40" color="[CONFIGURATION.theme.0]">
+          <Template>%s/%s/%s<Parameter expression="[DAY_Z]"/><Parameter expression="[MONTH_Z]"/><Parameter expression="[YEAR_S]"/></Template>
         </Font></Text>
       </PartText>
-      <PartText x="193" y="318" width="66" height="40" name="month">
-        <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.0]">
-          <Template>%s<Parameter expression="[MONTH_Z]"/></Template>
-        </Font></Text>
-      </PartText>
-      <PartText x="285" y="318" width="66" height="40" name="year">
-        <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.0]">
-          <Template>%s<Parameter expression="[YEAR_S]"/></Template>
-        </Font></Text>
-      </PartText>
-      <PartDraw x="167" y="318" width="118" height="40" name="date_slashes">
-        <Line startX="7" startY="37" endX="19" endY="3">
-          <Stroke color="[CONFIGURATION.theme.0]" thickness="5" cap="BUTT"/>
-        </Line>
-        <Line startX="99" startY="37" endX="111" endY="3">
-          <Stroke color="[CONFIGURATION.theme.0]" thickness="5" cap="BUTT"/>
-        </Line>
-      </PartDraw>
 
       <PartImage x="105" y="379" width="26" height="26" name="steps_icon" tintColor="[CONFIGURATION.theme.0]">
         <Image resource="ic_steps"/>
       </PartImage>
       <PartText x="137" y="380" width="98" height="24" name="steps">
-        <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.0]">
+        <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.0]">
           <Template>%s<Parameter expression="[STEP_COUNT]"/></Template>
         </Font></Text>
       </PartText>
@@ -177,7 +151,7 @@
         <Image resource="ic_heart"/>
       </PartImage>
       <PartText x="285" y="380" width="59" height="24" name="heart_rate">
-        <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.0]">
+        <Text align="END"><Font family="seglab_bold" size="24" color="[CONFIGURATION.theme.0]">
           <Template>%s<Parameter expression="[HEART_RATE]"/></Template>
         </Font></Text>
       </PartText>
@@ -187,7 +161,7 @@
     <DigitalClock x="0" y="162" width="450" height="112">
       <Variant mode="AMBIENT" target="alpha" value="0"/>
       <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="112">
-        <Font family="dseg7_classic_bold" size="112" color="[CONFIGURATION.theme.0]"/>
+        <Font family="seglab_bold" size="112" color="[CONFIGURATION.theme.0]"/>
       </TimeText>
     </DigitalClock>
 
@@ -195,7 +169,7 @@
     <DigitalClock x="0" y="162" width="450" height="112" alpha="0">
       <Variant mode="AMBIENT" target="alpha" value="255"/>
       <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="112" alpha="170">
-        <Font family="dseg7_classic_light" size="112" color="[CONFIGURATION.theme.0]"/>
+        <Font family="seglab_light" size="112" color="[CONFIGURATION.theme.0]"/>
       </TimeText>
     </DigitalClock>
   </Scene>

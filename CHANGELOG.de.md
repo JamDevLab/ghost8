@@ -12,3 +12,4 @@ Alle wichtigen Änderungen stehen hier. Das Format folgt [Keep a Changelog](http
 - Fünf Farbthemen, Schalter für Geistersegmente, Sekunden und Schrittziel-Ring.
 - Gedimmter Always-on-Modus mit dünnen Ziffern.
 - Einstellungen auf Englisch und Deutsch.
+- Eigene Segmentschrift SegLab LCD, per Skript erzeugt, mit `/`, `%` und 14-Segment-Buchstaben.

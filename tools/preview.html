@@ -7,7 +7,8 @@
   pixel positions can differ slightly from the watch. Check on a real device before a release.
 
   Options go in the URL hash, e.g. preview.html#theme=1&ghost=1&seconds=1&ring=0&ambient=0
-  theme = index of the ColorOption; the rest are 0/1.
+  theme = index of the ColorOption; the rest are 0/1. xml = path of another watch face XML
+  relative to this file (for design variants).
 -->
 <meta charset="utf-8">
 <style>
@@ -31,7 +32,7 @@ const DATA = {
 DATA.STEP_PERCENT = Math.round(100 * DATA.STEP_COUNT / DATA.STEP_GOAL);
 
 const xml = new DOMParser().parseFromString(
-  (() => { const r = new XMLHttpRequest(); r.open('GET', '../res/raw/watchface.xml', false); r.send(); return r.responseText; })(),
+  (() => { const r = new XMLHttpRequest(); r.open('GET', opt.xml ?? '../res/raw/watchface.xml', false); r.send(); return r.responseText; })(),
   'application/xml');
 
 // Colors of the chosen theme option, as CSS rgba.
@@ -44,9 +45,9 @@ const configs = Object.fromEntries([...xml.querySelectorAll('UserConfigurations 
 const ambient = flag('ambient', '0');
 
 const color = v => v?.startsWith('[CONFIGURATION.') ? theme[+v.match(/\.(\d+)\]$/)[1]] : v?.startsWith('#') ? argb(v) : v;
-const expr = s => Function('clamp', `return (${s.replace(/\[([A-Z0-9_]+)\]/g, (_, k) => {
+const expr = s => Function('clamp', 'subText', `return (${s.replace(/\[([A-Z0-9_]+)\]/g, (_, k) => {
   if (!(k in DATA)) throw new Error('No demo value for ' + k); return JSON.stringify(DATA[k]); })})`)(
-  (v, lo, hi) => Math.min(hi, Math.max(lo, v)));
+  (v, lo, hi) => Math.min(hi, Math.max(lo, v)), (t, a, b) => String(t).substring(a, b));
 
 // Attribute value after Transform and (in ambient mode) Variant overrides.
 function attr(el, name, fallback) {
@@ -82,6 +83,7 @@ function fontText(font) {
     const v = expr(p.getAttribute('expression'));
     s = s.replace(/%[sd]/, typeof v === 'number' ? Math.round(v) : v);
   });
+  s = s.replace(/%%/g, '%');
   return font.querySelector('Upper') ? s.toUpperCase() : s;
 }
 

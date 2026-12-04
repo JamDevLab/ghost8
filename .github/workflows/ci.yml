@@ -13,7 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      # The runner ships Java, the Android SDK and Chrome, which is all this needs.
+      # The runner ships Java, Python, the Android SDK and Chrome, which is all this needs.
+      - name: Font tests
+        run: |
+          python3 -m venv .venv && .venv/bin/pip install -q fonttools==4.69.1
+          .venv/bin/python -m unittest discover -s tools/font
       - name: Validate and build (debug key)
         run: ./build.sh
       - name: Render previews from the XML
