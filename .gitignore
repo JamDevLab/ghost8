@@ -1,0 +1,21 @@
+# Local tools, downloads, debug key and temp files
+.tools/
+node_modules/
+.venv/
+.env
+.claude/
+PLAN.md
+*:Zone.Identifier
+*.log
+
+# Build output and signing
+build/
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+keystore.properties
+
+# The old Watch Face Studio project (non-free font and icons, stays local)
+legacy/

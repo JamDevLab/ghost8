@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">SegLab</string>
+  <string name="cfg_theme">Farbe</string>
+  <string name="theme_white">Weiß</string>
+  <string name="theme_green">LCD-Grün</string>
+  <string name="theme_amber">Bernstein</string>
+  <string name="theme_red">Rot</string>
+  <string name="theme_cyan">Cyan</string>
+  <string name="cfg_ghost">Geistersegmente</string>
+  <string name="cfg_seconds">Sekunden</string>
+  <string name="cfg_ring">Schrittziel-Ring</string>
+</resources>

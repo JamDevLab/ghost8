@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="de.jamdevlab.seglab"
+    android:versionCode="1"
+    android:versionName="0.1.0">
+
+    <!-- Watch Face Format v1 needs Wear OS 4 (API 33). -->
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="34" />
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <!-- No code: the system renders res/raw/watchface.xml itself. -->
+    <application
+        android:label="@string/app_name"
+        android:hasCode="false">
+        <property
+            android:name="com.google.wear.watchface.format.version"
+            android:value="1" />
+        <property
+            android:name="com.google.wear.watchface.format.publisher"
+            android:value="JamDevLab" />
+    </application>
+</manifest>

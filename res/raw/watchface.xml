@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SegLab watch face (Watch Face Format v1).
+  SPDX-License-Identifier: AGPL-3.0-or-later
+
+  Layout notes:
+  - DSEG fonts are monospaced: every digit is 0.816 em wide, ":" is 0.2 em, and glyphs fill
+    exactly 1 em (no descent). Ghost text ("8" in DSEG7, "~" in DSEG14 = all segments lit)
+    therefore lines up with the real digits when both use the same box and alignment.
+  - Text boxes are exactly one font size high, so the glyphs fill the box.
+  - Theme colors: [CONFIGURATION.theme.0] = lit segments, [CONFIGURATION.theme.1] = ghost segments.
+-->
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+  <Metadata key="PREVIEW_TIME" value="10:08:32"/>
+  <Metadata key="STEP_GOAL" value="8000"/>
+
+  <UserConfigurations>
+    <ColorConfiguration id="theme" displayName="@string/cfg_theme" defaultValue="white">
+      <ColorOption id="white" displayName="@string/theme_white" colors="#FFFFFFFF #FF1C1C1C"/>
+      <ColorOption id="green" displayName="@string/theme_green" colors="#FF7CFF6B #FF0F2410"/>
+      <ColorOption id="amber" displayName="@string/theme_amber" colors="#FFFFB000 #FF2A1D00"/>
+      <ColorOption id="red" displayName="@string/theme_red" colors="#FFFF4A3D #FF2A0B08"/>
+      <ColorOption id="cyan" displayName="@string/theme_cyan" colors="#FF3DDCFF #FF07232A"/>
+    </ColorConfiguration>
+    <BooleanConfiguration id="ghost" displayName="@string/cfg_ghost" defaultValue="TRUE"/>
+    <BooleanConfiguration id="seconds" displayName="@string/cfg_seconds" defaultValue="TRUE"/>
+    <BooleanConfiguration id="ring" displayName="@string/cfg_ring" defaultValue="FALSE"/>
+  </UserConfigurations>
+
+  <Scene backgroundColor="#FF000000">
+
+    <!-- Step goal ring along the bezel (optional). -->
+    <BooleanConfiguration id="ring">
+      <BooleanOption id="TRUE">
+        <PartDraw x="0" y="0" width="450" height="450" name="step_ring">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Arc centerX="225" centerY="225" width="430" height="430" startAngle="0" endAngle="360">
+            <Stroke color="[CONFIGURATION.theme.1]" thickness="8"/>
+          </Arc>
+          <Arc centerX="225" centerY="225" width="430" height="430" startAngle="0" endAngle="0">
+            <Transform target="endAngle" value="clamp([STEP_PERCENT], 0, 100) * 3.6"/>
+            <Stroke color="[CONFIGURATION.theme.0]" thickness="8" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+      </BooleanOption>
+    </BooleanConfiguration>
+
+    <!-- Ghost segments: all segments dimly lit behind every number, like a real LCD. -->
+    <BooleanConfiguration id="ghost">
+      <BooleanOption id="TRUE">
+        <Group x="0" y="0" width="450" height="450" name="ghosts">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <PartText x="186" y="82" width="59" height="24" name="ghost_battery">
+            <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.1]">888</Font></Text>
+          </PartText>
+          <PartText x="31" y="122" width="100" height="30" name="ghost_weekday">
+            <Text align="START"><Font family="dseg14_classic_bold" size="30" color="[CONFIGURATION.theme.1]">~~~</Font></Text>
+          </PartText>
+          <PartText x="0" y="162" width="450" height="112" name="ghost_time">
+            <Text align="CENTER"><Font family="dseg7_classic_bold" size="112" color="[CONFIGURATION.theme.1]">88:88</Font></Text>
+          </PartText>
+          <PartText x="101" y="318" width="66" height="40" name="ghost_day">
+            <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.1]">88</Font></Text>
+          </PartText>
+          <PartText x="193" y="318" width="66" height="40" name="ghost_month">
+            <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.1]">88</Font></Text>
+          </PartText>
+          <PartText x="285" y="318" width="66" height="40" name="ghost_year">
+            <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.1]">88</Font></Text>
+          </PartText>
+          <PartText x="137" y="380" width="98" height="24" name="ghost_steps">
+            <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.1]">88888</Font></Text>
+          </PartText>
+          <PartText x="285" y="380" width="59" height="24" name="ghost_heart_rate">
+            <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.1]">888</Font></Text>
+          </PartText>
+        </Group>
+      </BooleanOption>
+    </BooleanConfiguration>
+
+    <BooleanConfiguration id="seconds">
+      <BooleanOption id="TRUE">
+        <Group x="0" y="0" width="450" height="450" name="seconds">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <BooleanConfiguration id="ghost">
+            <BooleanOption id="TRUE">
+              <PartText x="359" y="120" width="60" height="34" name="ghost_seconds">
+                <Text align="END"><Font family="dseg7_classic_bold" size="34" color="[CONFIGURATION.theme.1]">88</Font></Text>
+              </PartText>
+            </BooleanOption>
+          </BooleanConfiguration>
+          <DigitalClock x="359" y="120" width="60" height="34">
+            <TimeText format="ss" align="END" x="0" y="0" width="60" height="34">
+              <Font family="dseg7_classic_bold" size="34" color="[CONFIGURATION.theme.0]"/>
+            </TimeText>
+          </DigitalClock>
+        </Group>
+      </BooleanOption>
+    </BooleanConfiguration>
+
+    <!-- Everything that is lit in interactive mode. -->
+    <Group x="0" y="0" width="450" height="450" name="active">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+
+      <!-- Battery: outline, nub and a fill bar that grows with the charge level. -->
+      <PartDraw x="199" y="50" width="52" height="24" name="battery_icon">
+        <RoundRectangle x="1.5" y="1.5" width="44" height="21" cornerRadiusX="4" cornerRadiusY="4">
+          <Stroke color="[CONFIGURATION.theme.0]" thickness="3"/>
+        </RoundRectangle>
+        <RoundRectangle x="46" y="7" width="5" height="10" cornerRadiusX="1.5" cornerRadiusY="1.5">
+          <Fill color="[CONFIGURATION.theme.0]"/>
+        </RoundRectangle>
+        <Rectangle x="5" y="5" width="37" height="14">
+          <Fill color="[CONFIGURATION.theme.1]"/>
+        </Rectangle>
+        <Rectangle x="5" y="5" width="37" height="14">
+          <Transform target="width" value="clamp([BATTERY_PERCENT], 0, 100) * 0.37"/>
+          <Fill color="[CONFIGURATION.theme.0]"/>
+        </Rectangle>
+      </PartDraw>
+      <PartText x="186" y="82" width="59" height="24" name="battery_percent">
+        <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.0]">
+          <Template>%d<Parameter expression="[BATTERY_PERCENT]"/></Template>
+        </Font></Text>
+      </PartText>
+      <PartText x="248" y="88" width="18" height="18" name="battery_sign">
+        <Text align="START"><Font family="dseg14_classic_bold" size="18" color="[CONFIGURATION.theme.0]">%</Font></Text>
+      </PartText>
+
+      <PartText x="31" y="122" width="100" height="30" name="weekday">
+        <Text align="START"><Font family="dseg14_classic_bold" size="30" color="[CONFIGURATION.theme.0]">
+          <Upper><Template>%s<Parameter expression="[DAY_OF_WEEK_S]"/></Template></Upper>
+        </Font></Text>
+      </PartText>
+
+      <PartDraw x="75" y="296" width="300" height="3" name="divider">
+        <Rectangle x="0" y="0" width="300" height="3">
+          <Fill color="[CONFIGURATION.theme.0]"/>
+        </Rectangle>
+      </PartDraw>
+
+      <!-- Date DD/MM/YY. DSEG has no usable "/", so the slashes are drawn as slanted segments. -->
+      <PartText x="101" y="318" width="66" height="40" name="day">
+        <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.0]">
+          <Template>%s<Parameter expression="[DAY_Z]"/></Template>
+        </Font></Text>
+      </PartText>
+      <PartText x="193" y="318" width="66" height="40" name="month">
+        <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.0]">
+          <Template>%s<Parameter expression="[MONTH_Z]"/></Template>
+        </Font></Text>
+      </PartText>
+      <PartText x="285" y="318" width="66" height="40" name="year">
+        <Text align="CENTER"><Font family="dseg7_classic_bold" size="40" color="[CONFIGURATION.theme.0]">
+          <Template>%s<Parameter expression="[YEAR_S]"/></Template>
+        </Font></Text>
+      </PartText>
+      <PartDraw x="167" y="318" width="118" height="40" name="date_slashes">
+        <Line startX="7" startY="37" endX="19" endY="3">
+          <Stroke color="[CONFIGURATION.theme.0]" thickness="5" cap="BUTT"/>
+        </Line>
+        <Line startX="99" startY="37" endX="111" endY="3">
+          <Stroke color="[CONFIGURATION.theme.0]" thickness="5" cap="BUTT"/>
+        </Line>
+      </PartDraw>
+
+      <PartImage x="105" y="379" width="26" height="26" name="steps_icon" tintColor="[CONFIGURATION.theme.0]">
+        <Image resource="ic_steps"/>
+      </PartImage>
+      <PartText x="137" y="380" width="98" height="24" name="steps">
+        <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.0]">
+          <Template>%d<Parameter expression="[STEP_COUNT]"/></Template>
+        </Font></Text>
+      </PartText>
+      <PartImage x="253" y="379" width="26" height="26" name="heart_icon" tintColor="[CONFIGURATION.theme.0]">
+        <Image resource="ic_heart"/>
+      </PartImage>
+      <PartText x="285" y="380" width="59" height="24" name="heart_rate">
+        <Text align="END"><Font family="dseg7_classic_bold" size="24" color="[CONFIGURATION.theme.0]">
+          <Template>%d<Parameter expression="[HEART_RATE]"/></Template>
+        </Font></Text>
+      </PartText>
+    </Group>
+
+    <!-- Hours and minutes (12/24 h follows the system setting). -->
+    <DigitalClock x="0" y="162" width="450" height="112">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="112">
+        <Font family="dseg7_classic_bold" size="112" color="[CONFIGURATION.theme.0]"/>
+      </TimeText>
+    </DigitalClock>
+
+    <!-- Always-on display: thin segments only, dimmed, no ghosts, to save power and avoid burn-in. -->
+    <DigitalClock x="0" y="162" width="450" height="112" alpha="0">
+      <Variant mode="AMBIENT" target="alpha" value="255"/>
+      <TimeText format="hh:mm" align="CENTER" x="0" y="0" width="450" height="112" alpha="170">
+        <Font family="dseg7_classic_light" size="112" color="[CONFIGURATION.theme.0]"/>
+      </TimeText>
+    </DigitalClock>
+  </Scene>
+</WatchFace>

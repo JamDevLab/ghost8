@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">SegLab</string>
+  <string name="cfg_theme">Color</string>
+  <string name="theme_white">White</string>
+  <string name="theme_green">LCD green</string>
+  <string name="theme_amber">Amber</string>
+  <string name="theme_red">Red</string>
+  <string name="theme_cyan">Cyan</string>
+  <string name="cfg_ghost">Ghost segments</string>
+  <string name="cfg_seconds">Seconds</string>
+  <string name="cfg_ring">Step goal ring</string>
+</resources>
