@@ -14,7 +14,7 @@
 
 </div>
 
-Ghost8 is a digital watch face for Wear OS 4+ that looks like a classic LCD: big seven-segment digits with the unlit "ghost" segments shining through. It is written by hand in Google's [Watch Face Format](https://developer.android.com/training/wearables/wff), so there is no code running on your watch, and the whole APK is about 60 KB.
+Ghost8 is a digital watch face for Wear OS 4+ that looks like a classic LCD: big seven-segment digits with the unlit "ghost" segments shining through. It is written by hand in Google's [Watch Face Format](https://developer.android.com/training/wearables/wff), so there is no code running on your watch, and the whole APK is under 100 KB.
 
 <p>
 <img src="docs/screenshots/white.png" width="200" alt="White theme">
@@ -68,6 +68,7 @@ Requirements: Java 17+, Android SDK (build-tools and one platform), Google Chrom
 ./build.sh               # build/ghost8-<version>.apk, also runs Google's memory footprint check
 tools/preview.sh all     # re-render the picker preview and docs/screenshots from the XML
 tools/icons.sh           # re-render the settings option icons (res/drawable-nodpi/icon_*.png)
+node tools/make-social.mjs  # docs/social-preview.png (Node 22+, Chrome)
 python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 .venv/bin/python -m unittest discover -s tools/font   # font tests
 .venv/bin/python tools/font/make_font.py              # regenerate res/font/ghost8_*.ttf

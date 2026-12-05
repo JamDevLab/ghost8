@@ -23,6 +23,11 @@ jobs:
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match versionName $version"; exit 1; }
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
+      - name: Font tests
+        run: |
+          python3 -m venv .venv && .venv/bin/pip install -q fonttools==4.69.1
+          .venv/bin/python -m unittest discover -s tools/font
+
       - name: Build signed APK
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -32,9 +37,9 @@ jobs:
         run: |
           [ -n "$SIGNING_KEYSTORE_BASE64" ] || { echo "Signing secrets missing"; exit 1; }
           export KEYSTORE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT  # also when the build fails
           echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
           ./build.sh
-          rm -f "$KEYSTORE"
           mv "build/ghost8-$VERSION.apk" "build/Ghost8-$VERSION.apk"
           (cd build && sha256sum "Ghost8-$VERSION.apk" > SHA256SUMS.txt)
 

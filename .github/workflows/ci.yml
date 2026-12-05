@@ -21,8 +21,9 @@ jobs:
       - name: Validate and build (debug key)
         run: ./build.sh
       - name: Render previews from the XML
-        run: tools/preview.sh .tools/ci-preview.png "theme=2&ring=1"
+        run: tools/preview.sh .tools/ci-preview.png "theme=2"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
         with:
           name: ghost8-debug
           path: |

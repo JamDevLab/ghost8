@@ -14,7 +14,7 @@
 
 </div>
 
-Ghost8 ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen LCD-Anzeige: große Siebensegment-Ziffern, hinter denen die unbeleuchteten „Geistersegmente“ durchscheinen. Es ist von Hand im [Watch Face Format](https://developer.android.com/training/wearables/wff) von Google geschrieben. Auf der Uhr läuft also kein eigener Code, und die ganze APK ist etwa 60 KB groß.
+Ghost8 ist ein digitales Zifferblatt für Wear OS 4+ im Stil einer klassischen LCD-Anzeige: große Siebensegment-Ziffern, hinter denen die unbeleuchteten „Geistersegmente“ durchscheinen. Es ist von Hand im [Watch Face Format](https://developer.android.com/training/wearables/wff) von Google geschrieben. Auf der Uhr läuft also kein eigener Code, und die ganze APK ist unter 100 KB groß.
 
 <p>
 <img src="docs/screenshots/white.png" width="200" alt="Thema Weiß">
@@ -68,6 +68,7 @@ Voraussetzungen: Java 17+, Android SDK (build-tools und eine Plattform), Google 
 ./build.sh               # build/ghost8-<version>.apk, prüft auch den Speicherbedarf (Google-Tool)
 tools/preview.sh all     # Vorschau und docs/screenshots neu aus der XML erzeugen
 tools/icons.sh           # Symbole der Einstellungen (res/drawable-nodpi/icon_*.png) neu erzeugen
+node tools/make-social.mjs  # docs/social-preview.png (Node 22+, Chrome)
 python3 -m venv .venv && .venv/bin/pip install fonttools==4.69.1
 .venv/bin/python -m unittest discover -s tools/font   # Tests der Schrift
 .venv/bin/python tools/font/make_font.py              # res/font/ghost8_*.ttf neu erzeugen
