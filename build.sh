@@ -15,7 +15,8 @@ cd "$(dirname "$0")"
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)"
-PLATFORM="$(ls -d "$SDK"/platforms/android-* 2>/dev/null | sort -V | tail -1)"
+# Fixed stable platform: "newest" picks a preview SDK (codename DEV) on the CI runner.
+PLATFORM="$SDK/platforms/android-36"
 TOOLS=.tools/bin
 WFF_VERSION=1
 VERSION="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)"
@@ -39,7 +40,7 @@ validate() {
 }
 
 package() {
-  [[ -d "$BT" && -d "$PLATFORM" ]] || { echo "Android SDK not found in $SDK (need build-tools and a platform)" >&2; exit 1; }
+  [[ -d "$BT" && -d "$PLATFORM" ]] || { echo "Android SDK not found in $SDK (need build-tools and platforms/android-36)" >&2; exit 1; }
   local out=.tools/build
   rm -rf "$out" && mkdir -p "$out" build
   "$BT/aapt2" compile --dir res -o "$out/res.zip"
