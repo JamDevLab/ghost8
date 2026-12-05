@@ -52,6 +52,8 @@ package() {
   if [[ -z "${KEYSTORE:-}" ]]; then
     export SIGNING_STORE_PASSWORD=android SIGNING_KEY_PASSWORD=android SIGNING_KEY_ALIAS=androiddebugkey
   fi
+  # Release: two secrets suffice (PKCS12 key password = store password, alias = repo name).
+  export SIGNING_KEY_PASSWORD="${SIGNING_KEY_PASSWORD:-$SIGNING_STORE_PASSWORD}" SIGNING_KEY_ALIAS="${SIGNING_KEY_ALIAS:-ghost8}"
   if [[ -z "${KEYSTORE:-}" && ! -f "$ks" ]]; then
     # Standard Android debug-key credentials; not a secret.
     keytool -genkeypair -keystore "$ks" -storepass android -keypass android -alias androiddebugkey \
