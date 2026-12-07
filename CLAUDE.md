@@ -1,6 +1,6 @@
 # Ghost8
 
-Seven-segment LCD watch face for Wear OS 4+ (Galaxy Watch and others), written by hand in Watch Face Format v1: no code runs on the watch. Profile: android-app (JamDevLab playbook, `~/workspace/01-opensource-playbook`), adapted to a resource-only APK.
+Seven-segment LCD watch face for Wear OS 4+ (Galaxy Watch and others), written by hand in Watch Face Format v1: no code runs on the watch.
 
 ## Commands
 
@@ -34,10 +34,10 @@ node tools/make-social.mjs                             # regenerate docs/social-
 - A `BooleanOption` takes one child; wrap several parts in a `Group`.
 - Fonts are cached on the watch per versionCode, hence a new versionCode per build.
 
-## Exceptions to the playbook
+## Project notes
 
 - versionCode is minutes since 1970, set by `build.sh` (`--replace-version`), not +1 per release: the watch keeps cached fonts otherwise.
 - No Gradle, Kotlin, `core/`, About screen, Material 3, Roborazzi or fastlane: a WFF watch face has no code and no app UI. Tests are the WFF validator and the font tests.
 - Screenshots are not split into `en/` and `de/`: they show no translated text (two-letter weekday "FR" is the same in both).
 - Distribution only via GitHub Releases and adb sideloading (no F-Droid/Play).
-- Folder `jamdevlab-watchface` differs from the repo name `ghost8` (E5: old folders stay for now).
+- Folder `jamdevlab-watchface` differs from the repo name `ghost8`.
