@@ -9,7 +9,7 @@
 **English** · [Deutsch](README.de.md)
 
 [![Release](https://img.shields.io/github/v/release/JamDevLab/ghost8)](https://github.com/JamDevLab/ghost8/releases/latest)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 [![CI](https://github.com/JamDevLab/ghost8/actions/workflows/ci.yml/badge.svg)](https://github.com/JamDevLab/ghost8/actions/workflows/ci.yml)
 
 </div>
@@ -100,11 +100,11 @@ This project was developed with the help of AI tools (Claude by Anthropic). The 
 
 ## License
 
-Ghost8 is licensed under the [GNU Affero General Public License v3.0](LICENSE) or later (AGPL-3.0-or-later). Copyright (C) 2026 JamDevLab. Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Ghost8 is licensed under the [Apache License 2.0](LICENSE) (Apache-2.0). Copyright (C) 2026 JamDevLab. Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ### Disclaimer
 
-Provided without warranty (AGPL-3.0 sections 15 and 16). The heart rate and step values come from the watch and are not suitable for medical purposes.
+Provided without warranty (Apache-2.0 sections 7 and 8). The heart rate and step values come from the watch and are not suitable for medical purposes.
 
 ### Trademarks
 

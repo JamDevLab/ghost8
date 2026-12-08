@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Checks the font generator: run with .venv/bin/python -m unittest discover -s tools/font"""
 import tempfile
 import unittest

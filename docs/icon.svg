@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<!-- SPDX-License-Identifier: AGPL-3.0-or-later. Ghost8 icon: the seven-segment "8" of the Ghost8 LCD font
+<!-- SPDX-License-Identifier: Apache-2.0. Ghost8 icon: the seven-segment "8" of the Ghost8 LCD font
      (segment polygons from tools/font/make_font.py, stroke BOLD) on the dark brand background. -->
 <rect width="512" height="512" rx="112" fill="#0f1514"/>
 <g fill="#7CFF6B">

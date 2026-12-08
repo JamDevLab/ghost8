@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Ghost8 watch face (Watch Face Format v1).
-  SPDX-License-Identifier: AGPL-3.0-or-later
+  SPDX-License-Identifier: Apache-2.0
 
   Fonts (tools/font/make_font.py), 1000 units per em, glyphs fill exactly 1 em:
   - ghost8_bold: monospaced. Digit advance 0.8 em with the ink at 0.085..0.715,

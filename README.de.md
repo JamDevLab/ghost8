@@ -9,7 +9,7 @@
 [English](README.md) · **Deutsch**
 
 [![Release](https://img.shields.io/github/v/release/JamDevLab/ghost8)](https://github.com/JamDevLab/ghost8/releases/latest)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 [![CI](https://github.com/JamDevLab/ghost8/actions/workflows/ci.yml/badge.svg)](https://github.com/JamDevLab/ghost8/actions/workflows/ci.yml)
 
 </div>
@@ -100,11 +100,11 @@ Dieses Projekt wurde mit Hilfe von KI-Werkzeugen (Claude von Anthropic) entwicke
 
 ## Lizenz
 
-Ghost8 steht unter der [GNU Affero General Public License v3.0](LICENSE) oder neuer (AGPL-3.0-or-later). Copyright (C) 2026 JamDevLab. Drittkomponenten: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Ghost8 steht unter der [Apache License 2.0](LICENSE) (Apache-2.0). Copyright (C) 2026 JamDevLab. Drittkomponenten: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ### Haftungsausschluss
 
-Ohne Gewährleistung (AGPL-3.0, Abschnitte 15 und 16). Puls- und Schrittwerte stammen von der Uhr und eignen sich nicht für medizinische Zwecke.
+Ohne Gewährleistung (Apache-2.0, Abschnitte 7 und 8). Puls- und Schrittwerte stammen von der Uhr und eignen sich nicht für medizinische Zwecke.
 
 ### Marken
 

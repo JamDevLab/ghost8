@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 # Renders res/raw/watchface.xml to PNG with headless Chrome (see tools/preview.html).
 #
 # Usage: tools/preview.sh <out.png> [options]   options like "theme=1&ghostlevel=high&ambient=0"

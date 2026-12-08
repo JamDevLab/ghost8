@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 #
 # Builds the Ghost8 watch face APK without Gradle:
 #   validate XML -> check memory footprint -> aapt2 compile/link -> zipalign -> apksigner

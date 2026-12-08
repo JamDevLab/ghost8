@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """Generate the Ghost8 LCD segment fonts.
 
 - ghost8_bold.ttf   monospaced, for the big time and its ghost digits
@@ -274,7 +274,7 @@ def build(style, shapes, path):
     fb.setupHorizontalHeader(ascent=1000, descent=0)
     fb.setupNameTable({"familyName": FAMILY, "styleName": style,
                        "copyright": "Copyright (C) 2026 JamDevLab",
-                       "licenseDescription": "AGPL-3.0-or-later"})
+                       "licenseDescription": "Apache-2.0"})
     fb.setupOS2(sTypoAscender=1000, sTypoDescender=0, sTypoLineGap=0,
                 usWinAscent=1000, usWinDescent=0, usWeightClass=300 if style == "Light" else 700)
     fb.setupPost()

@@ -14,7 +14,7 @@ const CONFIG = {
   name: 'Ghost8',
   tag: 'Seven-segment LCD watch face for Wear OS',                       // same text as in the README header
   sub: ['Ghost segments, own LCD font, five themes.', 'No code on the watch, tiny APK.'],  // one or two short lines
-  foot: ['AGPL-3.0', 'Wear OS', 'Watch Face Format'],  // shown after "Open source ·"
+  foot: ['Apache-2.0', 'Wear OS', 'Watch Face Format'],  // shown after "Open source ·"
   icon: 'docs/icon.svg',
   colors: { bg: '#0f1514', glow: '#1c332d', text: '#e6efec', accent: '#7CFF6B', muted: '#8fa39d', frame: '#34453f' },
   // phones: 1-3 phone screenshots, centre first | watches: 1-3 round watch screenshots, centre first

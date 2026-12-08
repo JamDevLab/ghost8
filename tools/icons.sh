@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 # Renders the option icons for the watch face editor (res/drawable-nodpi/icon_*.png) from tools/icon.html.
 set -euo pipefail
 cd "$(dirname "$0")/.."
