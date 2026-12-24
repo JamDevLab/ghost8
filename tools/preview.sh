@@ -6,7 +6,8 @@
 #        tools/preview.sh all                   regenerates the picker preview and docs/screenshots
 set -euo pipefail
 cd "$(dirname "$0")/.."
-CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -v chromium-browser)}"
+CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}"
+[[ -n "$CHROME" ]] || { echo "Chrome not found, set CHROME" >&2; exit 1; }
 
 render() { # out.png options
   local url="file://$PWD/tools/preview.html#$2"

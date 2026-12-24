@@ -14,7 +14,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
-BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)"
+BT="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)"  # a missing SDK is reported in package()
 # Fixed stable platform: "newest" picks a preview SDK (codename DEV) on the CI runner.
 PLATFORM="$SDK/platforms/android-36"
 TOOLS=.tools/bin
@@ -27,7 +27,8 @@ fetch_tool() { # name sha256
   local f="$TOOLS/$1"
   if [[ ! -f "$f" ]]; then
     mkdir -p "$TOOLS"
-    curl -fsSL -o "$f" "https://github.com/google/watchface/releases/download/release/$1"
+    curl -fsSL -o "$f.part" "https://github.com/google/watchface/releases/download/release/$1"
+    mv "$f.part" "$f"
   fi
   echo "$2  $f" | sha256sum -c --quiet - || { echo "Checksum mismatch for $f" >&2; exit 1; }
 }
