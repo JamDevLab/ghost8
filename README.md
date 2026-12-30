@@ -61,7 +61,7 @@ Check the download first with `sha256sum -c SHA256SUMS.txt`.
 
 ## Development
 
-Requirements: Java 17+, Android SDK (build-tools and one platform), Google Chrome for the previews, Python 3 with `fonttools` for the font.
+Requirements: Java 17+, Android SDK (build-tools and platform `android-36`), Google Chrome for the previews, Python 3 with `fonttools` for the font.
 
 ```sh
 ./build.sh validate      # tests: WFF schema validator

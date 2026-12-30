@@ -3,7 +3,8 @@
 # Renders the option icons for the watch face editor (res/drawable-nodpi/icon_*.png) from tools/icon.html.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -v chromium-browser)}"
+CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}"
+[[ -n "$CHROME" ]] || { echo "Chrome not found, set CHROME" >&2; exit 1; }
 
 icon() { # name hash
   "$CHROME" --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files --hide-scrollbars \

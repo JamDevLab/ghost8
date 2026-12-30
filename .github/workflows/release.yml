@@ -54,7 +54,7 @@ jobs:
             printf '\n<details><summary>Deutsch</summary>\n\n'
             section CHANGELOG.de.md
             printf '\n</details>\n'; } > notes.md
-          grep -q . notes.md
+          [ -n "$(section CHANGELOG.md | tr -d '[:space:]')" ] || { echo "No changelog entry for $VERSION"; exit 1; }
 
       - name: Publish release
         env:
