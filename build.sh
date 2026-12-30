@@ -34,8 +34,8 @@ fetch_tool() { # name sha256
 }
 
 validate() {
-  fetch_tool wff-validator.jar 6ef308dbc306a9187b5b1f4997a662eb57e26ac3650cebbf2ab583cd38bb609e
-  fetch_tool memory-footprint.jar 1ec683365aee86627f0eb502b52fc71f71eff1872776edc5bc6ef7c7b37d28bc
+  fetch_tool wff-validator.jar f5b3d8f762eda9b16afad9154893af0db97671938a7245c72aa18db754edbf00
+  fetch_tool memory-footprint.jar a67b3a510ff8c0f715a79c0d2c8df465efb8e4cb053f1868870bea393eac301e
   java -jar "$TOOLS/wff-validator.jar" "$WFF_VERSION" res/raw/watchface.xml
   # The footprint tool reads a built APK, so this runs after packaging (see below).
 }
